@@ -121,3 +121,8 @@ test('round one may use six to ten tables while round two still has eight qualif
     let s=E.createTournament({tables,pairs,settings:{stageTables:{R1:tables.slice(0,count).map(t=>t.id)}}});s=send(s,'PROPOSE_STAGE');assert.equal(s.proposal.pools.length,count);assert.equal(E.validateProposal(s).ok,true);assert.equal(s.settings.stageTables.R2.length,8);
   }
 });
+
+test('proposal fingerprint is independent of Firestore map key order but not rule changes',()=>{
+ const sortMaps=v=>Array.isArray(v)?v.map(sortMaps):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().reverse().map(k=>[k,sortMaps(v[k])])):v;
+ let s=E.demoTournament();const shuffled=sortMaps(s);assert.equal(E.sourceFingerprint(s),E.sourceFingerprint(shuffled));assert.equal(E.validateProposal(shuffled).ok,true);s=send(shuffled,'START_STAGE');s=finish(s);assert.equal(s.proposal.id,'R2');const sorted=sortMaps(s);assert.equal(E.validateProposal(sorted).ok,true);sorted.settings.winPoints=7;assert.equal(E.validateProposal(sorted).ok,false);
+});

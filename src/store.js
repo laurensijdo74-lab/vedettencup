@@ -340,6 +340,12 @@
       if(!this.auth.currentUser)await this.M.au.signInAnonymously(this.auth);
       const result=await this.rawCall('vcClaimPairing',{token});await this.refreshIdentity();return result;
     }
+    async ensureTableUser(){if(this.auth.currentUser&&!this.auth.currentUser.isAnonymous)await this.M.au.signOut(this.auth);if(!this.auth.currentUser)await this.M.au.signInAnonymously(this.auth);}
+    async getTableOptions(tournamentId){await this.ensureTableUser();return this.rawCall('vcTableOptions',{tournamentId});}
+    async claimTablePin(tournamentId,tableId,pin){await this.ensureTableUser();const b=await this.rawCall('vcClaimTablePin',{tournamentId,tableId,pin});await this.refreshIdentity();return b;}
+    async setPairingPin(tournamentId,pin){return this.rawCall('vcSetPairingPin',{tournamentId,pin});}
+    async heartbeat(){const r=await this.rawCall('vcHeartbeat',{});this.status();return r;}
+    watchBinding(callback){const user=this.auth.currentUser;if(!user)return ()=>{};const stop=this.M.fs.onSnapshot(this.M.fs.doc(this.db,'vcBindings',user.uid),{includeMetadataChanges:true},snap=>{if(!snap.metadata.fromCache)callback(snap.exists()?snap.data():null);},e=>this.status(e.message));this.unsubs.add(stop);return ()=>{stop();this.unsubs.delete(stop);};}
     async getPairingStatus(tournamentId){return this.rawCall('vcPairingStatus',{tournamentId});}
     async revokeTable(tournamentId,tableId){return this.rawCall('vcRevokeTable',{tournamentId,tableId:String(tableId)});}
     close(){this.closed=true;for(const off of this.unsubs)off();this.unsubs.clear();if(root.removeEventListener){root.removeEventListener('online',this.onOnline);root.removeEventListener('offline',this.onOffline);}this.local.close();}
@@ -364,5 +370,5 @@
     if(cfg.emulators && !app.__vcEmulatorConnected){const e=cfg.emulators,host=e.host||'127.0.0.1';au.connectAuthEmulator(auth,'http://'+host+':'+(e.authPort||9099),{disableWarnings:true});fs.connectFirestoreEmulator(db,host,e.firestorePort||8080);fn.connectFunctionsEmulator(functions,host,e.functionsPort||5001);app.__vcEmulatorConnected=true;}
     return new CloudStore(options,persistence,{ap,au,fs,fn},app,auth,db,functions).initialize();
   }
-  return {open,validateState,VERSION:'2026.12.13-vedetten.1'};
+  return {open,validateState,VERSION:'2026.12.13-vedetten.2'};
 });

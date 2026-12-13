@@ -59,7 +59,7 @@ test('phone takeover and central mode revoke table writes but preserve managemen
   const saved=await f.call('vcCommand',{tournamentId:s.id,action},'admin');assert.equal(saved.state.stages[0].matches.find(m=>m.id===action.payload.matchId).status,'completed');
 });
 test('moving one phone to another table does not let stale-table revocation revoke its new binding',async()=>{
-  const f=fixture(),s=await f.setup();await f.pair(s,'1','phone');await f.pair(s,'2','phone');
+  const f=fixture(),s=await f.setup();await f.pair(s,'1','phone');const next=await f.call('vcIssuePairing',{tournamentId:s.id,tableId:'2'});await assert.rejects(f.call('vcClaimPairing',{token:next.token},'phone'));await f.call('vcRevokeTable',{tournamentId:s.id,tableId:'1'});await f.pair(s,'2','phone');
   await f.call('vcRevokeTable',{tournamentId:s.id,tableId:'1'});
   const who=await f.call('vcWhoAmI',{},'phone');assert.equal(who.role,'table');assert.equal(who.tableId,'2');
   const statuses=await f.call('vcPairingStatus',{tournamentId:s.id});assert.equal(statuses.find(t=>t.tableId==='1').active,false);
@@ -76,4 +76,36 @@ test('offline replay cannot silently apply a structural change against a newer s
   const f=fixture(),s=await f.setup();await f.call('vcCommand',{tournamentId:s.id,action:score(s,'1')});
   await assert.rejects(f.call('vcCommand',{tournamentId:s.id,expectedRevision:s.revision,action:{id:'offline-structural',type:'PAUSE',payload:{paused:true}}}),e=>e.code==='aborted');
   assert.equal(f.state(s.id).paused,false);
+});
+
+test('PIN registration is admin-only, requires free table and active device cannot switch',async()=>{
+  const f=fixture(),s=await f.setup(),base={tournamentId:s.id};
+  await assert.rejects(f.call('vcSetPairingPin',{...base,pin:'0123'},'guest'));
+  await assert.rejects(f.call('vcSetPairingPin',{...base,pin:'123'}));
+  await f.call('vcSetPairingPin',{...base,pin:'0123'});
+  assert.equal(f.data.get('vcPairingPins/'+s.id).hash.length,64);assert.ok(!JSON.stringify(f.data.get('vcPairingPins/'+s.id)).includes('"0123"'));
+  const opts=await f.call('vcTableOptions',base,'tab');assert.equal(opts.tables.length,8);assert.equal(opts.pinEnabled,true);
+  await assert.rejects(f.call('vcClaimTablePin',{...base,tableId:'1',pin:'1234'},'tab'));
+  const a=await f.call('vcClaimTablePin',{...base,tableId:'1',pin:'0123'},'tab');assert.equal(a.tableId,'1');
+  await assert.rejects(f.call('vcClaimTablePin',{...base,tableId:'2',pin:'0123'},'tab'));
+  await assert.rejects(f.call('vcClaimTablePin',{...base,tableId:'1',pin:'0123'},'phone'));
+  const status=await f.call('vcPairingStatus',base);assert.equal(status.find(t=>t.tableId==='1').online,true);
+  assert.equal((await f.call('vcHeartbeat',{},'tab')).active,true);
+  await assert.rejects(f.call('vcRevokeTable',{...base,tableId:'1'},'tab'));
+  await f.call('vcRevokeTable',{...base,tableId:'1'});assert.equal((await f.call('vcHeartbeat',{},'tab')).active,false);
+  await assert.rejects(f.call('vcCommand',{...base,action:score(s,'1')},'tab'));
+  await f.call('vcClaimTablePin',{...base,tableId:'2',pin:'0123'},'tab');
+  await f.call('vcClaimTablePin',{...base,tableId:'1',pin:'0123'},'phone');
+  await f.call('vcSetPairingPin',{...base,pin:null});assert.equal((await f.call('vcWhoAmI',{},'tab')).role,'table');
+  await assert.rejects(f.call('vcClaimTablePin',{...base,tableId:'3',pin:'0123'},'guest'));
+});
+test('PIN guess budget is global across anonymous accounts and reset is restricted to admin',async()=>{
+  const f=fixture(),s=await f.setup(),base={tournamentId:s.id,tableId:'1'};await f.call('vcSetPairingPin',{...base,pin:'5678'});
+  for(let i=0;i<10;i++)await assert.rejects(f.call('vcClaimTablePin',{...base,pin:'1111'},'guest'+i));
+  await assert.rejects(f.call('vcClaimTablePin',{...base,pin:'5678'},'other'),/Te veel/);
+  await f.call('vcSetPairingPin',{...base,pin:'5678'});await f.call('vcClaimTablePin',{...base,pin:'5678'},'other');
+});
+test('simultaneous PIN claims cannot both acquire same table',async()=>{
+  const f=fixture(),s=await f.setup(),base={tournamentId:s.id,tableId:'1',pin:'1234'};await f.call('vcSetPairingPin',base);
+  const r=await Promise.allSettled([f.call('vcClaimTablePin',base,'tab1'),f.call('vcClaimTablePin',base,'tab2')]);assert.equal(r.filter(x=>x.status==='fulfilled').length,1);
 });

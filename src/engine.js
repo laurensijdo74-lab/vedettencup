@@ -5,7 +5,7 @@
   else root.VCEngine = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '2026.12.13-vedetten.1';
+  const VERSION = '2026.12.13-vedetten.2';
   const IDS = ['R1', 'R2', 'QF', 'SF', 'F'];
   const NAMES = { R1: '1e ronde', R2: 'Tussenronde', QF: 'Kwartfinale', SF: 'Halve finale', F: 'Finale' };
   const TABLE_COMMANDS = new Set(['MATCH_BANK', 'MATCH_RESULT', 'CLEAR_RESULT', 'PRIORITIZE_MATCH', 'PAUSE']);
@@ -92,7 +92,9 @@
     if (last === 'R1') return s.settings.secondRound ? 'R2' : 'QF';
     if (last === 'R2') return 'QF'; if (last === 'QF') return 'SF'; if (last === 'SF') return 'F'; return null;
   }
-  function sourceFingerprint(s) { const next=nextStageId(s),needed=next?s.settings.stageTables[next]:[];return hash({pairs:s.pairs.map(p => [p.id,p.active]),settings:s.settings,tables:s.tables.filter(t=>needed.includes(t.id)).map(t => [t.id,t.enabled,t.released]),stages:s.stages.map(st => [st.id,st.rules,st.matches.map(m => [m.id,m.status,m.winner,m.framesA,m.framesB,m.bankA,m.bankB,m.revision]),st.resolutions || []])}); }
+  // Firestore maps do not preserve JS insertion order. Canonicalize maps, not arrays.
+  const canonical = v => Array.isArray(v) ? v.map(canonical) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])) : v;
+  function sourceFingerprint(s) { const next=nextStageId(s),needed=next?s.settings.stageTables[next]:[];return hash(canonical({pairs:s.pairs.map(p => [p.id,p.active]),settings:s.settings,tables:s.tables.filter(t=>needed.includes(t.id)).map(t => [t.id,t.enabled,t.released]),stages:s.stages.map(st => [st.id,st.rules,st.matches.map(m => [m.id,m.status,m.winner,m.framesA,m.framesB,m.bankA,m.bankB,m.revision]),st.resolutions || []])})); }
   function poolFingerprint(stage,poolId) { return hash(stage.matches.filter(m => m.poolId === poolId && m.kind === 'pool').map(m => [m.id,m.status,m.winner,m.framesA,m.framesB,m.bankA,m.bankB,m.revision])); }
   const activePairs = s => s.pairs.filter(p => p.active !== false).map(p => p.id);
   function completed(stage) { return stage.matches.length > 0 && stage.matches.every(m => m.status === 'completed' || m.status === 'void'); }

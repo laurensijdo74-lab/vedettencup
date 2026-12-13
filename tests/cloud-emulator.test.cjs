@@ -60,6 +60,29 @@ try {
   const privateRead=await fetch(fsURL,{headers:{}});assert.equal(privateRead.status,403);
   await call('vcPublish',{tournamentId:state.id,published:true},admin);
   const publicRead=await fetch(fsURL);assert.equal(publicRead.status,200,'Viewer can read after explicit publication.');
+  const pinAccount=await signup(),pinOther=await signup();
+  const pinData={tournamentId:state.id,pin:'0123'};
+  await assert.rejects(call('vcSetPairingPin',pinData,stranger));
+  await call('vcSetPairingPin',pinData,admin);
+  const options=await call('vcTableOptions',{tournamentId:state.id},pinAccount);assert.equal(options.pinEnabled,true);
+  await assert.rejects(call('vcClaimTablePin',{...pinData,tableId:'3',pin:'9999'},pinAccount));
+  await call('vcClaimTablePin',{...pinData,tableId:'3'},pinAccount);
+  await assert.rejects(call('vcClaimTablePin',{...pinData,tableId:'4'},pinAccount));
+  await assert.rejects(call('vcClaimTablePin',{...pinData,tableId:'3'},pinOther));
+  assert.equal((await call('vcHeartbeat',{},pinAccount)).active,true);
+  const pinsURL=fsURL.replace('/vcTournaments/','/vcPairingPins/');
+  assert.equal((await fetch(pinsURL,{headers:{Authorization:'Bearer '+pinAccount.idToken}})).status,403,'PIN storage remains private.');
+  await call('vcRevokeTable',{tournamentId:state.id,tableId:'3'},admin);
+  assert.equal((await call('vcHeartbeat',{},pinAccount)).active,false);
+  await assert.rejects(call('vcCommand',{tournamentId:state.id,action:resultAction(Engine.tableView(state,'3').active)},pinAccount));
+  await call('vcClaimTablePin',{...pinData,tableId:'4'},pinAccount);
+  await call('vcClaimTablePin',{...pinData,tableId:'3'},pinOther);
+  // Reordering map keys must not invalidate a newly stored proposal after Firestore serialization.
+  const second=Engine.demoTournament();second.id=state.id+'-fingerprint';
+  await call('vcCreate',{state:second},admin);
+  const reread=(await db.doc('vcTournaments/'+second.id).get()).data();assert.equal(Engine.validateProposal(reread).ok,true);
+  await call('vcCommand',{tournamentId:second.id,action:action('START_STAGE',{})},admin);
+  console.log('PASS cloud emulator v2: PIN, remote revoke, presence, private PIN storage and proposal round-trip.');
   console.log('PASS cloud emulator: role isolation, parallel scores, idempotency, same-match conflicts, takeover, central mode, rules and explicit publication.');
 } finally { await db.terminate(); }
 });

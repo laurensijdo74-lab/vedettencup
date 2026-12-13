@@ -1,3 +1,5 @@
+> **Release 2026.12.13-vedetten.2:** zie `UPDATE_V2.md` in de hoofdmap voor actuele installatie, PIN, tabletvergrendeling, teststatus en wijzigingen. Onderstaande basisdocumentatie beschrijft ook de oorspronkelijke versie.
+
 # Vedettencup: gedeelde testomgeving
 
 Deze functionele build werkt direct lokaal. Voor afzonderlijke telefoons en tablets zijn een gehoste app, Firebase Authentication, Firestore en de meegeleverde callable functies nodig. GitHub bewaart en publiceert de statische bestanden; Firebase verwerkt de gedeelde uitslagen en controleert de bevoegdheden.

@@ -1,3 +1,5 @@
+> **Release 2026.12.13-vedetten.2:** zie `UPDATE_V2.md` in de hoofdmap voor actuele installatie, PIN, tabletvergrendeling, teststatus en wijzigingen. Onderstaande basisdocumentatie beschrijft ook de oorspronkelijke versie.
+
 # Vedettencup — functionele versie 1
 
 **Build: 2026.12.13-vedetten.1 · 13 december 2026**

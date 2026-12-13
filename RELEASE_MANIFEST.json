@@ -1,34 +1,35 @@
 {
-  "applicationBuild": "2026.12.13-vedetten.1",
-  "package": "github-start.1",
+  "applicationBuild": "2026.12.13-vedetten.2",
   "prepared": "2026-12-13",
   "repository": "https://github.com/laurensijdo74-lab/vedettencup",
+  "sourceArchiveCommit": "03adadf08c0a7892da8a12e4d266658ce4aef3b2",
   "remoteVerified": false,
   "deployed": false,
+  "tests": {
+    "passed": 54,
+    "failed": 0,
+    "skipped": 1
+  },
   "files": {
-    ".firebaserc.example": {
-      "bytes": 75,
-      "sha256": "06a8aeaaa2a88ee90d75a34c06bb37433d7ef558b5d4d9d02f4e1ef729b75028"
-    },
-    ".gitignore": {
-      "bytes": 93,
-      "sha256": "ae57047a5c5d7655ab77b6d0ba83f6804c68f54ca50357d2e3110ff34fdb83c7"
-    },
     ".nojekyll": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "CONTRACT.md": {
-      "bytes": 8507,
-      "sha256": "af4c71273de091a2898ca2004b9d1b694d68045ff1f3dc561a5bd82e3d322357"
+      "bytes": 8731,
+      "sha256": "63bc48bde861273882f728394e022d4318d7917b4ffa44c3cc41d8fdeadf7a61"
     },
     "GITHUB_START.md": {
-      "bytes": 5011,
-      "sha256": "ea61bcfb494f8df55000cfba42dc4ee1410aafd62e87dfde43632ea6a0dc964a"
+      "bytes": 5235,
+      "sha256": "d4df3b08b94e5fb45ae4c0a80866524a3d2a06b4496488ad17ff7dd22e7a4acc"
     },
     "README.md": {
-      "bytes": 11747,
-      "sha256": "e66ff7544c3be9830f4527169f1d5c87d52757cb9f854186ef427ed7909ed16a"
+      "bytes": 11971,
+      "sha256": "a1d25fe73dd2d6e3a357f2909e1c23a807f9281c3161690e825fa1434fa7b6f5"
+    },
+    "UPDATE_V2.md": {
+      "bytes": 5582,
+      "sha256": "6ad3d3e77aa276c40330f265705638893d5eeec33036fe751f4d0890f0f6a06e"
     },
     "build.cjs": {
       "bytes": 1915,
@@ -55,32 +56,36 @@
       "sha256": "4f2391e070528edae5be3ae5934605256de947c429d0d669f5a9cac594f4a896"
     },
     "dist/index.html": {
-      "bytes": 212027,
-      "sha256": "f83b8b9cbfee78fbabdc6a72ace3c98329abe9b0f78d126b211db63fbc94049b"
+      "bytes": 221980,
+      "sha256": "405ee1f902a9485f220da93cb29891a2691d5c9309f6b989008abb972af88c52"
     },
     "dist/kijken/index.html": {
-      "bytes": 212020,
-      "sha256": "dd9630e6c8d4846b68a3ddf077bc20cac007de00d549151cb5b0140beccd05a6"
+      "bytes": 221973,
+      "sha256": "3d98eec50510ea6211c5800abf821ade0d1dffcc0689e55595da116c865f0b1e"
     },
     "dist/vedetten-config.example.json": {
       "bytes": 255,
       "sha256": "e0827bc1a858011791fec81678f8aeddcf2a58117e0d5ba00b98c308151a3a1d"
     },
+    "dist/vedetten-config.json": {
+      "bytes": 248,
+      "sha256": "db342d259a3b4269c55aa49981f2acc87b653e90f07b00b3b5f0bdba3f045374"
+    },
     "docs/GITHUB_PACKAGING.md": {
-      "bytes": 3001,
-      "sha256": "30ef4be23617dafd9508ec6127b46f0805a711e7a7304a9ea6803fd8cc31d12e"
+      "bytes": 3225,
+      "sha256": "ad5e1f68555301909aaedbd9233c0a4dad8583bad752894d94d453ebeecf28c5"
     },
     "docs/ONLINE_SETUP.md": {
-      "bytes": 11203,
-      "sha256": "0aaf712f284793f5dffb0dbf42ab7f5123ff899694bad28fca10b12e1daba700"
+      "bytes": 11427,
+      "sha256": "6f0410753e6c73e11feb0e460e3cc1d35a45dbe099e28b28a4e31254419bc162"
     },
     "docs/SOURCE_BASELINE.json": {
       "bytes": 356,
       "sha256": "7cbcae4901f92f7858ffbcfb6dd365063b5c817dd12debee7d277f8fd1c0ece8"
     },
     "docs/TESTRAPPORT.md": {
-      "bytes": 7770,
-      "sha256": "8b452355c633101343e296a9c33c280cddc2b4a0d6f8c2de545cf1825a51c8de"
+      "bytes": 8006,
+      "sha256": "046c4b07620a9721425f82d8432419e870767fcb8c23c021849292e49168c72b"
     },
     "docs/validation/file-webkit-report.json": {
       "bytes": 499,
@@ -115,28 +120,32 @@
       "sha256": "2bb46326fb9265b2452552cd6645cf1c956014d4d2799121cebf4cc09235b02e"
     },
     "functions/engine.cjs": {
-      "bytes": 48715,
-      "sha256": "80bf3c63b469da67250ad4f63ede49231b5fc6289db9fa751db9e7907016c767"
+      "bytes": 48980,
+      "sha256": "84617e57c64d9712be1fd3dbfbdf8c88fc907592e34e7122d84f28d0e6e2e421"
     },
     "functions/index.js": {
-      "bytes": 10958,
-      "sha256": "757760b39932babe2cb28bf8978ce9220fe90435d616964e8c272f35a1d4e655"
+      "bytes": 15480,
+      "sha256": "405421e118002696077705dceabd342cd9e1da612ba38a14590b6b6c5ea0e785"
+    },
+    "functions/package-lock.json": {
+      "bytes": 110402,
+      "sha256": "7abfdb22cb24c9f1405e384bc748fa9be60c520060cd16b56b61e6643fe80012"
     },
     "functions/package.json": {
-      "bytes": 380,
-      "sha256": "b16096836f2355dc0c3d2fd34cc12b34f2642e9edaed1ac51e5304172c181143"
+      "bytes": 487,
+      "sha256": "db3fb9f4db82708cb6b94adfc9b6f671e23846796836221eae5d743fa17de7e7"
     },
     "functions/validation.cjs": {
       "bytes": 4273,
       "sha256": "6584a537f336dde6398b665178faea85d439d7c42d0a682019eab76238893557"
     },
     "index.html": {
-      "bytes": 212027,
-      "sha256": "f83b8b9cbfee78fbabdc6a72ace3c98329abe9b0f78d126b211db63fbc94049b"
+      "bytes": 221980,
+      "sha256": "405ee1f902a9485f220da93cb29891a2691d5c9309f6b989008abb972af88c52"
     },
     "kijken/index.html": {
-      "bytes": 212020,
-      "sha256": "dd9630e6c8d4846b68a3ddf077bc20cac007de00d549151cb5b0140beccd05a6"
+      "bytes": 221973,
+      "sha256": "3d98eec50510ea6211c5800abf821ade0d1dffcc0689e55595da116c865f0b1e"
     },
     "licenses/QRCode-MIT.txt": {
       "bytes": 1366,
@@ -155,16 +164,16 @@
       "sha256": "84bb981036b89ee6b39f28e0cdb93315bcf9e252f29ddcd82633e3c02d806872"
     },
     "src/engine.js": {
-      "bytes": 48715,
-      "sha256": "80bf3c63b469da67250ad4f63ede49231b5fc6289db9fa751db9e7907016c767"
+      "bytes": 48980,
+      "sha256": "84617e57c64d9712be1fd3dbfbdf8c88fc907592e34e7122d84f28d0e6e2e421"
     },
     "src/qrcode.js": {
       "bytes": 31236,
       "sha256": "0858d3e6ce84fa37c9f10e9532be57fdb3d2bca780a8dbdd9390ccb205dc9175"
     },
     "src/store.js": {
-      "bytes": 31235,
-      "sha256": "09e7151a1df6be79c40c9004380b080aa69cd01aad702fafca4c5556e3bb7d64"
+      "bytes": 32307,
+      "sha256": "9b5aed86be78276bf53654640eede5a81b76947103553a11d6a14ec1cd5bd0a4"
     },
     "src/style.css": {
       "bytes": 17779,
@@ -172,31 +181,31 @@
     },
     "src/template.html": {
       "bytes": 993,
-      "sha256": "774cde375327aa0a1ed505040d358375685b4c689eacc940644dcc9cc0503cbf"
+      "sha256": "adabd91b1d944c81aaf0cb3f7ee8699eb5dc967864687b81a72a97004882f2d9"
     },
     "src/ui.js": {
-      "bytes": 82138,
-      "sha256": "4971e5a224d8639f115d5cf452a36ac868c541d5dbe19e92a7ca296af5f8a7a4"
+      "bytes": 90754,
+      "sha256": "e8862b4639fa439c438f924289175637643a94b1befbdf144194d424ab5e8cbb"
     },
     "tests/backend-functions.test.cjs": {
-      "bytes": 6937,
-      "sha256": "1a02e776edaf00ef3803c1077f5acc0af024adeb1e1e6459c5d588956a8e48d7"
+      "bytes": 9919,
+      "sha256": "8fe375d80d535c4c0b9f84e96ff39b59b1d946b0b70bd3f2ee1958c1d322f042"
     },
     "tests/backend-validation.test.cjs": {
       "bytes": 1714,
       "sha256": "fe1fe0a2c11fa6fc750701b14a3c5c8554b2a6cfcdddb0282b1942db97a42e15"
     },
     "tests/cloud-emulator.test.cjs": {
-      "bytes": 5777,
-      "sha256": "7055d7e3f3c0f96a75a3a6c821872c0f4a21271a2ee0a9729b143e4f4e9ebaad"
+      "bytes": 7698,
+      "sha256": "4008c37ab931e0e622a44baa23f6667d96ff451ec479ca029b58bd972aceb8d3"
     },
     "tests/cloud-queue.test.cjs": {
       "bytes": 5296,
       "sha256": "f3f98ffa0318ee06573791affff557d90d002e45544d22dd46d9ebf0e3dec66c"
     },
     "tests/engine.test.cjs": {
-      "bytes": 21304,
-      "sha256": "975df5f3fa78cc601257c17dc92fddf4c329cfdc96e24772354f55706be5f529"
+      "bytes": 21963,
+      "sha256": "8373822367044d16ca6e71e746484b5aa320e630d45377d327550c7ffe3cae1a"
     },
     "tests/integration-browser.cjs": {
       "bytes": 7549,
@@ -209,6 +218,10 @@
     "tests/integration-final-regression-webkit.js": {
       "bytes": 8189,
       "sha256": "e3dccb1db8840dfd89cde8de48870b08732af88531d00dc6364539ad59cbc76f"
+    },
+    "tests/integration-managed-table.py": {
+      "bytes": 5123,
+      "sha256": "d478b8247edea3b1fd2f124656418011e3c194e7f8cdd4fec1b9efd4d5d19b9f"
     },
     "tests/integration-qr-decode.py": {
       "bytes": 2995,
@@ -230,6 +243,10 @@
       "bytes": 6086,
       "sha256": "bccaac1b541be487943eec25848c296dae36ef1c4a37d88321cb1a18c6922d0b"
     },
+    "tests/managed-table-ui.test.cjs": {
+      "bytes": 5000,
+      "sha256": "9467dec704c8c16f0a28aa3fdc87c97e6903ad03fd4dfdb311170a2c8c39b3b4"
+    },
     "vedetten-config.emulator.json": {
       "bytes": 361,
       "sha256": "0971f8444bf8af89460464973c9ffacc77e2549949639742d41e8bc0faa7f8db"
@@ -237,6 +254,10 @@
     "vedetten-config.example.json": {
       "bytes": 255,
       "sha256": "e0827bc1a858011791fec81678f8aeddcf2a58117e0d5ba00b98c308151a3a1d"
+    },
+    "vedetten-config.json": {
+      "bytes": 248,
+      "sha256": "db342d259a3b4269c55aa49981f2acc87b653e90f07b00b3b5f0bdba3f045374"
     }
   }
 }

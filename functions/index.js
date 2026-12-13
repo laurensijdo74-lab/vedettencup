@@ -3,7 +3,7 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
-const { randomBytes, createHash } = require('node:crypto');
+const { randomBytes, createHash, scryptSync, timingSafeEqual } = require('node:crypto');
 const Engine = require('./engine.cjs');
 const V = require('./validation.cjs');
 
@@ -121,11 +121,10 @@ exports.vcClaimPairing = wrap(async req => {
     const previousUid = old.get('uid'), oldBinding = previousUid && previousUid !== user ? await tx.get(db.collection('vcBindings').doc(previousUid)) : null;
     const ownBinding = await tx.get(db.collection('vcBindings').doc(user));
     const moved = ownBinding.exists && !ownBinding.get('revoked') && (ownBinding.get('tournamentId') !== p.tournamentId || ownBinding.get('tableId') !== p.tableId);
-    const priorSession = moved ? await tx.get(refS(ownBinding.get('tournamentId'),ownBinding.get('tableId'))) : null;
-    tx.set(sessionRef,{tournamentId:p.tournamentId,tableId:p.tableId,uid:user,epoch,claimedAt,revoked:false},{merge:true});
+    if (moved) throw new HttpsError('failed-precondition','Dit apparaat is vergrendeld. Laat de wedstrijdleiding eerst de oude tafel ontgrendelen.');
+    tx.set(sessionRef,{tournamentId:p.tournamentId,tableId:p.tableId,uid:user,epoch,claimedAt,lastSeenAt:claimedAt,revoked:false},{merge:true});
     tx.set(db.collection('vcBindings').doc(user),{tournamentId:p.tournamentId,tableId:p.tableId,epoch,claimedAt,revoked:false});
     if (oldBinding && oldBinding.exists && oldBinding.get('tournamentId') === p.tournamentId && oldBinding.get('tableId') === p.tableId) tx.update(oldBinding.ref,{revoked:true});
-    if (priorSession && priorSession.exists && priorSession.get('uid') === user && priorSession.get('epoch') === ownBinding.get('epoch')) tx.update(priorSession.ref,{revoked:true,epoch:(priorSession.get('epoch') || 0)+1});
     tx.update(pairRef,{used:true,claimedAt,claimedBy:user});
     return {tournamentId:p.tournamentId,tableId:p.tableId,epoch};
   });
@@ -146,5 +145,61 @@ exports.vcRevokeTable = wrap(async req => {
 exports.vcPairingStatus = wrap(async req => {
   await needAdmin(req);
   const tournamentId = V.identifier(req.data.tournamentId), [s,t] = await Promise.all([db.collection('vcTableSessions').where('tournamentId','==',tournamentId).get(),refT(tournamentId).get()]);
-  return s.docs.map(d => { const x=d.data(); const table=t.exists && t.get('tables').find(t=>String(t.id)===x.tableId); return {tableId:x.tableId,active:!!x.uid && !x.revoked,epoch:x.epoch || 0,claimedAt:x.claimedAt || null,mode:table ? table.mode : null}; });
+  return s.docs.map(d => { const x=d.data(); const table=t.exists && t.get('tables').find(t=>String(t.id)===x.tableId); return {tableId:x.tableId,active:!!x.uid && !x.revoked,epoch:x.epoch || 0,claimedAt:x.claimedAt || null,mode:table ? table.mode : null,lastSeenAt:x.lastSeenAt || null,online:!!x.uid && !x.revoked && !!x.lastSeenAt && Date.now()-Date.parse(x.lastSeenAt)<150000}; });
+});
+
+// PIN is a pairing credential, not an admin password or an unlock credential.
+// This private collection is denied by the existing catch-all Firestore rules.
+const refPin = id => db.collection('vcPairingPins').doc(V.identifier(id));
+const pinHash = (pin,salt) => scryptSync(pin,salt,32).toString('hex');
+const pinValid = pin => typeof pin==='string' && /^\d{4}$/.test(pin);
+const pinMatches = (pin,stored) => pinValid(pin) && timingSafeEqual(Buffer.from(pinHash(pin,stored.salt),'hex'),Buffer.from(stored.hash,'hex'));
+exports.vcSetPairingPin = wrap(async req => {
+  const user=await needAdmin(req), id=V.identifier(req.data.tournamentId), pin=req.data.pin;
+  if (pin!==null && !pinValid(pin)) throw new HttpsError('invalid-argument','Kies exact vier cijfers.');
+  const salt=randomBytes(16).toString('hex');
+  const value=pin===null?{enabled:false}:{enabled:true,salt,hash:pinHash(pin,salt),failures:0,windowStart:0};
+  return db.runTransaction(async tx=>{
+    if(!await admin(user,tx))throw new HttpsError('permission-denied','Beheerrechten zijn ingetrokken.');
+    const t=await tx.get(refT(id));if(!t.exists)throw new HttpsError('not-found','Toernooi niet gevonden.');
+    tx.set(refPin(id),value);return {enabled:pin!==null};
+  });
+});
+exports.vcTableOptions = wrap(async req=>{
+  const user=uid(req),id=V.identifier(req.data.tournamentId);
+  const [t,p,b,s]=await Promise.all([refT(id).get(),refPin(id).get(),db.collection('vcBindings').doc(user).get(),db.collection('vcTableSessions').where('tournamentId','==',id).get()]);
+  if(!t.exists)throw new HttpsError('not-found','Toernooi niet gevonden.');
+  const occupied=new Set(s.docs.filter(d=>d.get('uid')&&!d.get('revoked')).map(d=>d.get('tableId')));
+  return {pinEnabled:p.exists&&p.get('enabled')===true,locked:b.exists&&!b.get('revoked'),tables:t.get('tables').filter(x=>x.enabled&&!x.released&&x.mode==='tablet').map(x=>({id:String(x.id),available:!occupied.has(String(x.id))}))};
+});
+exports.vcClaimTablePin = wrap(async req=>{
+  const user=uid(req),id=V.identifier(req.data.tournamentId),tableId=V.identifier(String(req.data.tableId)),pin=req.data.pin;
+  if(!pinValid(pin))throw new HttpsError('invalid-argument','Voer vier cijfers in.');
+  const outcome=await db.runTransaction(async tx=>{
+    const p=await tx.get(refPin(id)),t=await tx.get(refT(id)),bRef=db.collection('vcBindings').doc(user),b=await tx.get(bRef),sRef=refS(id,tableId),s=await tx.get(sRef);
+    if(b.exists&&!b.get('revoked'))throw new HttpsError('failed-precondition','Dit apparaat is al vergrendeld. Alleen beheer kan ontgrendelen.');
+    if(!p.exists||!p.get('enabled')||!t.exists)throw new HttpsError('failed-precondition','Vraag beheer om de koppel-PIN te activeren.');
+    const n=Date.now(),stored=p.data(),windowStart=n-(stored.windowStart||0)<300000?stored.windowStart:n,failures=windowStart===stored.windowStart?(stored.failures||0):0;
+    if(failures>=10)return {error:'Te veel onjuiste pogingen. Vraag beheer om de PIN opnieuw in te stellen of gebruik een QR-code.'};
+    if(!pinMatches(pin,stored)){tx.update(p.ref,{failures:failures+1,windowStart});return {error:'Onjuiste pincode.'};}
+    const table=t.get('tables').find(x=>String(x.id)===tableId);
+    if(!table||!table.enabled||table.released||table.mode!=='tablet')throw new HttpsError('failed-precondition','Tafel niet beschikbaar.');
+    if(s.exists&&s.get('uid')&&!s.get('revoked'))throw new HttpsError('failed-precondition','Tafel is al vergrendeld. Laat beheer eerst ontgrendelen.');
+    const epoch=(s.exists?s.get('epoch')||0:0)+1,claimedAt=now(),pairingGeneration=(s.exists?s.get('pairingGeneration')||0:0)+1;
+    tx.set(sRef,{tournamentId:id,tableId,uid:user,epoch,claimedAt,lastSeenAt:claimedAt,revoked:false,pairingGeneration},{merge:true});
+    tx.set(bRef,{tournamentId:id,tableId,epoch,claimedAt,revoked:false});
+    return {tournamentId:id,tableId,epoch};
+  });
+  if(outcome.error)throw new HttpsError('permission-denied',outcome.error);return outcome;
+});
+exports.vcHeartbeat = wrap(async req=>{
+  const user=uid(req);
+  return db.runTransaction(async tx=>{
+    const b=await tx.get(db.collection('vcBindings').doc(user));
+    if(!b.exists||b.get('revoked'))return {active:false};
+    const s=await tx.get(refS(b.get('tournamentId'),b.get('tableId')));
+    if(!s.exists||s.get('revoked')||s.get('uid')!==user||s.get('epoch')!==b.get('epoch'))return {active:false};
+    if(!s.get('lastSeenAt')||Date.now()-Date.parse(s.get('lastSeenAt'))>=45000)tx.update(s.ref,{lastSeenAt:now()});
+    return {active:true};
+  });
 });

@@ -1,3 +1,5 @@
+> **Update .2:** 54 geslaagd, 0 mislukt, 1 overgeslagen; echte Firebase-emulatortest en fysieke tabletproef nog niet uitgevoerd voor .2. Chromium geblokkeerd door omgeving. Zie `UPDATE_V2.md`. Hieronder het historische testrapport v1.
+
 # Testverslag — Vedettencup functionele versie 1
 
 **Datum:** 13 december 2026  
