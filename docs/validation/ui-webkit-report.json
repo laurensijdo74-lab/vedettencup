@@ -1,0 +1,29 @@
+{
+  "browser": "WebKitGTK",
+  "finished": true,
+  "ok": true,
+  "checks": [
+    "Demo is a proposal with 32 couples, 8 pools and 48 first-round matches",
+    "All seven management pages render without script errors",
+    "Tablet scores loser bankshot, confirms once and shows winner for four seconds",
+    "Management can correct tablet result with a recorded reason",
+    "Separate Kijken page opens overview, table detail and read-only scores",
+    "First round completion proposes second round without starting; full 103-match flow reaches final",
+    "Five-step wizard preserves ordered input and creates a draft without starting"
+  ],
+  "errors": [],
+  "measurements": [
+    {
+      "winnerAnnouncementMs": 3943
+    },
+    {
+      "viewport": "Kijken 1024x768",
+      "scrollWidth": 1020
+    },
+    {
+      "viewport": "Kijken 390x844",
+      "scrollWidth": 386
+    }
+  ],
+  "scope": "Actual WebKitGTK DOM/IndexedDB, local mode. Firebase and physical device tests not executed."
+}

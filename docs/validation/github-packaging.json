@@ -1,0 +1,53 @@
+{
+  "package": "github-start.1",
+  "applicationBuild": "2026.12.13-vedetten.1",
+  "repository": "https://github.com/laurensijdo74-lab/vedettencup",
+  "checks": [
+    {
+      "name": "Bestaande app- en backendcode ongewijzigd",
+      "passed": true,
+      "details": "11 bestanden bytegelijk aan v1"
+    },
+    {
+      "name": "Publicatiekopie index.html",
+      "passed": true,
+      "details": "Bytegelijk aan eerder geteste HTML"
+    },
+    {
+      "name": "Publicatiekopie kijken/index.html",
+      "passed": true,
+      "details": "Bytegelijk aan eerder geteste HTML"
+    },
+    {
+      "name": "HTTP /vedettencup/",
+      "passed": true,
+      "details": "Lokaal geserveerd onder hetzelfde repositorypad"
+    },
+    {
+      "name": "HTTP /vedettencup/kijken/",
+      "passed": true,
+      "details": "Lokaal geserveerd onder hetzelfde repositorypad"
+    },
+    {
+      "name": "HTTP /vedettencup/vedetten-config.example.json",
+      "passed": true,
+      "details": "Lokaal geserveerd onder hetzelfde repositorypad"
+    },
+    {
+      "name": "Kijk- en tafelroutes behouden /vedettencup/",
+      "passed": true,
+      "details": "4 URL-gevallen, ook /kijken/ zonder index.html"
+    },
+    {
+      "name": "Geen actieve Firebase-configuratie meegeleverd",
+      "passed": true,
+      "details": "Alleen het expliciete configuratievoorbeeld is aanwezig"
+    }
+  ],
+  "limitations": [
+    "Echte repository-inhoud niet gelezen: toegang in ontwikkelomgeving geblokkeerd",
+    "Geen ingelogde GitHub-verbinding; niet gepusht of gepubliceerd",
+    "Firebase niet geconfigureerd of live getest",
+    "Geen nieuwe volledige functionele regressierun: app- en backendcode bytegelijk aan geteste v1"
+  ]
+}

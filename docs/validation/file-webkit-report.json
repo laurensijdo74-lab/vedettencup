@@ -1,0 +1,13 @@
+{
+  "browser": "WebKitGTK",
+  "finished": true,
+  "ok": true,
+  "checks": [
+    "Self-contained index.html opens and starts a local 32-couple test",
+    "Table view changes only hash and renders in the same local file",
+    "Return to management keeps the tournament and same file path"
+  ],
+  "errors": [],
+  "storage": "Lokaal opgeslagen · alleen deze browser",
+  "scope": "Actual WebKitGTK file:// navigation. Other phone browsers and cross-device cloud sharing are separate deployment tests."
+}

@@ -1,0 +1,10 @@
+{
+  "firebase": {
+    "apiKey": "VUL_DE_WEB_API_KEY_IN",
+    "authDomain": "JOUW_PROJECT.firebaseapp.com",
+    "projectId": "JOUW_APARTE_VEDETTENCUP_PROJECT",
+    "appId": "VUL_DE_WEB_APP_ID_IN"
+  },
+  "region": "europe-west1",
+  "sdkVersion": "13.4.0"
+}

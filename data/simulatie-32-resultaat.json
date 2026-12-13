@@ -1,0 +1,53 @@
+{
+  "build": "2026.12.13-vedetten.1",
+  "pairs": 32,
+  "regularMatches": 103,
+  "completed": 103,
+  "stages": [
+    {
+      "id": "R1",
+      "pools": 8,
+      "upper": 0,
+      "lower": 0,
+      "matches": 48,
+      "completed": 48
+    },
+    {
+      "id": "R2",
+      "pools": 8,
+      "upper": 16,
+      "lower": 16,
+      "matches": 48,
+      "completed": 48
+    },
+    {
+      "id": "QF",
+      "pools": 0,
+      "upper": 0,
+      "lower": 0,
+      "matches": 4,
+      "completed": 4
+    },
+    {
+      "id": "SF",
+      "pools": 0,
+      "upper": 0,
+      "lower": 0,
+      "matches": 2,
+      "completed": 2
+    },
+    {
+      "id": "F",
+      "pools": 0,
+      "upper": 0,
+      "lower": 0,
+      "matches": 1,
+      "completed": 1
+    }
+  ],
+  "winner": "Finn de Vries & Yara van Gent",
+  "valid": {
+    "ok": true,
+    "errors": []
+  }
+}

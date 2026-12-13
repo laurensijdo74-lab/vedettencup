@@ -1,0 +1,17 @@
+{
+  "browser": "WebKitGTK",
+  "finished": true,
+  "ok": true,
+  "checks": [
+    "Eight iframe devices claim separate table sessions in actual IndexedDB",
+    "Concurrent results on all eight tables are preserved",
+    "Action retry is idempotent and stale revisions cannot overwrite a result",
+    "Table permissions and read-only viewer are enforced",
+    "Phone takeover invalidates the previous tablet and one-time pairing token",
+    "Central fallback blocks tablet input, permits admin and keeps saved results",
+    "BroadcastChannel notifies an independent viewer when admin updates"
+  ],
+  "errors": [],
+  "storage": "Real WebKitGTK IndexedDB; independent iframe contexts",
+  "limitation": "Local integration only. Cloud Functions/Firestore rules and physical device networking still require deployed-environment tests."
+}

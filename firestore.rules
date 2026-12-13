@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+    function paired(tournamentId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/vcBindings/$(request.auth.uid))
+        && get(/databases/$(database)/documents/vcBindings/$(request.auth.uid)).data.tournamentId == tournamentId
+        && get(/databases/$(database)/documents/vcBindings/$(request.auth.uid)).data.revoked == false;
+    }
+    match /vcTournaments/{tournamentId} {
+      allow get: if admin() || resource.data.published == true || paired(tournamentId);
+      allow list: if admin() || resource.data.published == true;
+      // All writes go through callable functions and their latest-state transaction.
+      allow create, update, delete: if false;
+      match /{all=**} { allow read, write: if false; }
+    }
+    match /admins/{userId} { allow get: if signedIn() && request.auth.uid == userId; allow list, write: if false; }
+    match /vcBindings/{userId} { allow get: if signedIn() && request.auth.uid == userId; allow list, write: if false; }
+    match /{all=**} { allow read, write: if false; }
+  }
+}

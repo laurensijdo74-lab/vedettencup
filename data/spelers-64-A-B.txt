@@ -1,0 +1,64 @@
+Finn de Vries;A
+Noor Aarts;B
+Zoë van Houten;A
+Noah Visser;A
+Lena Post;A
+Julia Kramer;A
+Lynn van Zanten;A
+Fenna Vink;A
+Mila de Groot;A
+Diede Prins;A
+Sara Peeters;A
+Sam van den Berg;A
+Eline van Loon;A
+Cato van Hoorn;B
+Lotte van Dijk;A
+Sem Kok;A
+Isa van Leeuwen;B
+Thomas van Rijn;B
+Fleur Koster;B
+Tijn Sanders;A
+Joep Schouten;B
+Puck Sander;B
+Mats van Dalen;A
+Bram Smit;B
+Tess de Boer;B
+Sven van Gils;A
+Yara van Gent;B
+Ruben van Beek;A
+Floris Verhoeven;A
+Jasper Smits;A
+Levi Peters;A
+Luna van Aalst;B
+Roos Bakker;B
+Hugo Wolters;A
+Bas Timmer;B
+Elin van Es;A
+Luuk van Dam;A
+Olivier de Haas;B
+Eva Vermeer;B
+Mees de Jong;B
+Max Dijkstra;B
+Noud van der Meer;B
+Joris Hermans;A
+Maud van Vliet;B
+Nina Scholten;A
+Stijn Jacobs;B
+Daan Jansen;B
+Tim Bos;B
+Emma Kuiper;B
+Wout van der Linden;B
+Lars Hendriks;A
+Esmée Brouwer;B
+Nora Mulder;A
+Anne Martens;B
+Sophie de Wit;A
+Liv Hoekstra;B
+Amir Blom;A
+Suze Molenaar;B
+Jesse Meijer;A
+Milan Vos;B
+Floor Dekker;B
+Fien Willems;B
+Rosa de Lange;A
+Lieke van Eijk;B

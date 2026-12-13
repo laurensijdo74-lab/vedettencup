@@ -1,0 +1,16 @@
+{
+  "firebase": {
+    "apiKey": "emulator-only-no-secret",
+    "authDomain": "localhost",
+    "projectId": "demo-vedettencup",
+    "appId": "1:123456789:web:vedettencup-emulator"
+  },
+  "region": "europe-west1",
+  "sdkVersion": "13.4.0",
+  "emulators": {
+    "host": "127.0.0.1",
+    "authPort": 9099,
+    "firestorePort": 8080,
+    "functionsPort": 5001
+  }
+}

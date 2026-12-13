@@ -1,0 +1,12 @@
+{
+  "build": "2026.12.13-vedetten.1",
+  "date": "2026-12-13",
+  "command": "node --test tests/*.test.cjs",
+  "runtime": "Node.js v24.24.0",
+  "tests": 49,
+  "pass": 48,
+  "fail": 0,
+  "skipped": 1,
+  "skippedTest": "Firebase cloud emulator: authentication, atomic writes, sessions and security rules",
+  "scope": "Engine, QR, backend policy with transactional double, queue with fake transport. No live Firebase test."
+}

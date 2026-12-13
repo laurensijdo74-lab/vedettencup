@@ -1,0 +1,26 @@
+{
+  "browser": "WebKitGTK",
+  "finished": true,
+  "ok": true,
+  "checks": [
+    "Unresolved tied ranks are not marked qualified; started-round participant edits are blocked",
+    "Future date edit followed by current scoring recalculation preserves the stage snapshot",
+    "Extra-place multi-select persists two IDs; invalid last-pool table count is rejected",
+    "Manual knockout swap retains every eligible candidate and starts after a valid full swap",
+    "Viewer keeps receiving live DOM updates after leaving the settings page"
+  ],
+  "errors": [],
+  "details": {
+    "settings": {
+      "futureDate": "2026-12-21",
+      "stageDate": "2026-12-20",
+      "winPoints": 3
+    },
+    "knockout": {
+      "eligible": 8,
+      "matches": 4,
+      "stage": "QF"
+    }
+  },
+  "scope": "Narrow final browser regression on rebuilt distribution; expected validation errors deliberately exercised."
+}
