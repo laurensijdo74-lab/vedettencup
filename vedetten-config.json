@@ -1,1 +1,9 @@
-
+{
+  "firebase": {
+    "apiKey": "AIzaSyCxJ62uI1VyGfg-2B_xP6LdpYJVfMDDjYI",
+    "authDomain": "vedettencup.firebaseapp.com",
+    "projectId": "vedettencup",
+    "appId": "1:1022756492280:web:cf431a6ad561f0904cbc0d"
+  },
+  "region": "europe-west1"
+}
