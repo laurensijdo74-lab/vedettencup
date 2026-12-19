@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102b26">
-<meta name="vedetten-build" content="2026.12.19-vedetten.3.15">
+<meta name="vedetten-build" content="2026.12.19-vedetten.3.16">
 <title>Vedettencup · Kijken</title>
 <style>:root{color-scheme:dark;--bg:#091714;--panel:#132923;--panel2:#1a342d;--ink:#f3f6f0;--muted:#aec3b9;--line:#355047;--brand:#70e1ac;--brand-ink:#08271c;--gold:#ffda8b;--blue:#6ecbff;--bad:#ff9e9a;--warn:#ffdc91;--radius:15px;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;letter-spacing:-.025em}h2{font-size:1.25rem;line-height:1.25}h3{font-size:1rem}p+p{margin-top:.65em}a{color:var(--blue)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}input,select,textarea{border:1px solid #536c61;background:#0d211a;border-radius:8px;padding:10px 12px;width:100%;min-width:0}input[type=checkbox],input[type=radio]{width:21px;height:21px;accent-color:var(--brand);flex:0 0 auto}textarea{min-height:145px;resize:vertical;font-size:.92rem}label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:650}label.check{flex-direction:row;align-items:center;padding:10px 0;gap:10px}label small{font-weight:400;color:var(--muted)}button,.btn{touch-action:manipulation}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--brand);color:var(--brand-ink);padding:10px 17px;border-radius:9px;border:1px solid var(--brand);font-weight:750;text-decoration:none;line-height:1.2}.btn:hover:not(:disabled){filter:brightness(1.1)}.btn.secondary{background:#1c382f;border-color:#51685f;color:var(--ink)}.btn.outline{background:transparent;border-color:var(--line);color:var(--ink)}.btn.danger{background:#431f20;border-color:#9c4a4b;color:#ffc3c0}.btn.gold{background:var(--gold);color:#32240b;border-color:var(--gold)}.btn.small{min-height:40px;padding:7px 12px;font-size:.87rem}.btn.wide{width:100%}.btn.icon{padding:9px;min-width:44px}button:hover .underline{text-decoration:underline}.skip{position:absolute;left:8px;top:-99px;background:white;color:black;padding:10px;z-index:100}.skip:focus{top:8px}
@@ -18,6 +18,10 @@ dialog{color:var(--ink);background:var(--panel);border:1px solid #567267;border-
 @media(max-width:440px){.grid.four{gap:10px}.metric{padding:13px}.metric>span{font-size:.8rem}.form-grid,.form-grid.three{grid-template-columns:1fr}.brand small{display:none}.topbar .ball{display:none}.grid.auto{grid-template-columns:1fr}.tablet-head .tools .btn{font-size:.73rem;padding:8px}.score-inputs{grid-template-columns:1fr 20px 1fr;gap:10px}.topbar .tools .btn{font-size:.7rem;padding:7px}.proposal-member{align-items:flex-start}.proposal-member select{width:110px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation-duration:0s!important}#winner .countdown{display:none}}
 @media print{body{background:white;color:black}.topbar,.nav,.tools,.btn,.wizard-footer,.footer,#toast,dialog{display:none!important}.wrap{padding:0;max-width:none}.panel{background:white;color:black;border:1px solid #bbb;break-inside:avoid}.muted,th,.eyebrow{color:#444}.grid.auto{grid-template-columns:repeat(2,1fr)}th,td{border-color:#ccc;background:white;color:black}.chip{color:black;background:white}}
+
+.pairing-overview { width: 100%; }
+.pairing-overview :is(th,td) { text-align: left; }
+.pairing-overview .pairing-online { color: #a0f4cc; font-weight: 700; }
 
 /* Table screens and winter artwork */
 .w-dickens{--night:8,25,48;--tint:44,83,122;--trim:#ffd899;--accent:#a9e3ff;--type:#112039}
@@ -998,7 +1002,7 @@ body.winter .wc-bank span{line-height:1.16}
   else root.VCEngine = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '2026.12.19-vedetten.3.15';
+  const VERSION = '2026.12.19-vedetten.3.16';
   const IDS = ['R1', 'R2', 'QF', 'SF', 'F'];
   const NAMES = { R1: '1e ronde', R2: 'Tussenronde', QF: 'Kwartfinale', SF: 'Halve finale', F: 'Finale' };
   const TABLE_COMMANDS = new Set(['MATCH_BANK', 'MATCH_RESULT', 'CLEAR_RESULT', 'PRIORITIZE_MATCH', 'PAUSE','START_POOL']);
@@ -3737,7 +3741,9 @@ module.exports = QRCode;
         const run=shared.lock.then(()=>{
           const meta=new Map([...shared.meta].map(([k,v])=>[k,copy(v.value)]));
           const result=callback(copy(shared.states.get(tournamentId)),meta);
-          if (result.state) shared.states.set(tournamentId,copy(result.state));
+          if (result.remove) shared.states.delete(tournamentId);
+          else if (result.state) shared.states.set(tournamentId,copy(result.state));
+          for (const key of result.removeMeta || []) shared.meta.delete(key);
           for (const [k,v] of result.meta || []) shared.meta.set(k,{key:k,value:copy(v)});
           return copy(result.value !== undefined ? result.value : result.state);
         });
@@ -3750,7 +3756,9 @@ module.exports = QRCode;
           if (--remaining) return;
           try {
             const r=callback(state,new Map(meta.map(x=>[x.key,x.value])));
-            if (r.state) st.put(r.state);
+            if (r.remove) st.delete(tournamentId);
+            else if (r.state) st.put(r.state);
+            for (const key of r.removeMeta || []) mt.delete(key);
             for (const [key,value] of r.meta || []) mt.put({key,value});
             result=r.value !== undefined ? r.value : r.state;
           } catch(e) { error=e;tx.abort(); }
@@ -3786,6 +3794,15 @@ module.exports = QRCode;
     async import(input) {
       const state=validateState(input);state.id='import-'+id();state.name=state.name+' · import';state.published=false;state.updatedAt=now();
       return this.create(state);
+    }
+    async deleteTestTournament(tid) {
+      if(this.role!=='admin')throw failure('Alleen beheer kan een testtoernooi verwijderen.','PERMISSION_DENIED');
+      await this.db.atomic(tid,(state,meta)=>{
+        if(state&&state.isTest!==true)throw failure('Alleen testtoernooien kunnen worden verwijderd.','PERMISSION_DENIED');
+        const removeMeta=[...meta].filter(([key,value])=>key.startsWith('session:'+tid+':')||(key.startsWith('pairing:')&&value.tournamentId===tid)).map(([key])=>key);
+        return {remove:true,removeMeta};
+      });
+      this.changed(tid);
     }
     async subscribe(tid,callback) {
       if(!this.listeners.has(tid))this.listeners.set(tid,new Set());this.listeners.get(tid).add(callback);callback(await this.get(tid));
@@ -3844,7 +3861,7 @@ module.exports = QRCode;
       const result=await this.db.atomic(pair.tournamentId,(state,meta)=>{
         const p=meta.get('pairing:'+token),sk='session:'+pair.tournamentId+':'+pair.tableId,old=meta.get(sk) || {};
         if(!p || p.used || p.expiresAt<Date.now() || old.pairingGeneration!==p.generation)throw failure('Koppelcode is verlopen of al gebruikt.','PAIRING_EXPIRED');
-        const table=state.tables.find(t=>String(t.id)===p.tableId);
+        const table=state?.tables.find(t=>String(t.id)===p.tableId);
         if(!table || table.mode!=='tablet' || table.released || !table.enabled)throw failure('Tafel is niet beschikbaar voor tabletinvoer.','TABLE_CENTRAL');
         const session={...old,tournamentId:p.tournamentId,tableId:p.tableId,uid:this.uid,epoch:(old.epoch || 0)+1,claimedAt:now(),revoked:false};
         const moved=[...meta].filter(([k,v])=>k.startsWith('session:')&&k!==sk&&v.uid===this.uid&&!v.revoked).map(([k,v])=>[k,{...v,revoked:true,epoch:(v.epoch||0)+1}]);
@@ -3898,7 +3915,7 @@ module.exports = QRCode;
     async loadCache(tid){
       if(this.cache.has(tid))return;
       const item=await this.local.get('meta',this.cacheKey(tid));
-      if(item){
+      if(item?.value){
         this.cache.set(tid,item.value);this.pending.set(tid,item.value.pending || []);
         const conflict=(item.value.pending || []).find(x=>x.status==='conflict');
         if(conflict)this.conflicts.set(tid,{message:conflict.error || 'Controleer de lokale wijziging.',actionId:conflict.action.id});
@@ -3955,6 +3972,12 @@ module.exports = QRCode;
     }
     async create(input){if(this.role!=='admin')throw failure('Meld je aan als wedstrijdleiding.','PERMISSION_DENIED');const state=validateState(input),result=await this.rawCall('vcCreate',{state});await this.receiveServer(result.id,result,true);return result;}
     async import(input){const s=validateState(input);s.id='import-'+id();s.name=s.name+' · import';s.updatedAt=now();s.published=false;return this.create(s);}
+    async deleteTestTournament(tid){
+      await this.rawCall('vcDeleteTestTournament',{tournamentId:tid});
+      this.cache.delete(tid);this.pending.delete(tid);this.conflicts.delete(tid);
+      await this.local.putMeta(this.cacheKey(tid),null);
+      this.status();
+    }
     async queueOffline(tid,action){
       if(this.role!=='admin')throw failure('Geen verbinding: geef de uitslag door aan de wedstrijdtafel. Een tablet bewaart geen onbevestigde uitslag.','OFFLINE_TABLE');
       if(!this.local.persistent)throw failure('Deze browser kan noodinvoer niet blijvend opslaan. Maak een back-up en noteer uitslagen op papier.','NO_DURABLE_STORAGE');
@@ -4023,6 +4046,7 @@ module.exports = QRCode;
     watchBinding(callback){const user=this.auth.currentUser;if(!user)return ()=>{};const stop=this.M.fs.onSnapshot(this.M.fs.doc(this.db,'vcBindings',user.uid),{includeMetadataChanges:true},snap=>{if(!snap.metadata.fromCache)callback(snap.exists()?snap.data():null);},e=>this.status(e.message));this.unsubs.add(stop);return ()=>{stop();this.unsubs.delete(stop);};}
     async getPairingStatus(tournamentId){return this.rawCall('vcPairingStatus',{tournamentId});}
     async revokeTable(tournamentId,tableId){return this.rawCall('vcRevokeTable',{tournamentId,tableId:String(tableId)});}
+    async revokeAllTables(tournamentId){return this.rawCall('vcRevokeAllTables',{tournamentId});}
     close(){this.closed=true;for(const off of this.unsubs)off();this.unsubs.clear();if(root.removeEventListener){root.removeEventListener('online',this.onOnline);root.removeEventListener('offline',this.onOffline);}this.local.close();}
   }
 
@@ -4194,6 +4218,7 @@ const explanations={
   demo:'Maak een apart testtoernooi met 32 fictieve koppels.',
   practice:'Maak een lokaal oefentoernooi met voorbeeldresultaten en situaties die een beslissing vragen.',
   'refresh-list':'Haal de lijst met toernooien opnieuw op.',
+  'delete-test-tournament':'Verwijder dit testtoernooi, de uitslagen en de koppelingen nadat je de toernooinaam hebt gecontroleerd.',
   refresh:'Haal de meest recente toernooigegevens op.',
   backup:'Download een JSON-back-up van dit toernooi, inclusief deelnemers, instellingen en uitslagen.',
   import:'Lees een Vedettencup-JSON-back-up in als toernooi.',
@@ -4232,7 +4257,8 @@ const explanations={
   'release-table':'Geef deze tafel vrij voor verhuur of neem hem weer terug in het toernooi.',
   'pair-device':'Maak een nieuwe koppel-QR voor deze tafel. Scan hem met de tablet die hier uitslagen moet registreren.',
   'revoke-device':'Trek de bestaande koppeling van deze tafel in. Je kunt daarna een ander apparaat koppelen.',
-  'pairing-status':'Bekijk welke apparaten aan tafels gekoppeld zijn.',
+  'revoke-all-devices':'Ontkoppel alle tafels van het geopende toernooi. Eerder gemaakte QR-codes vervallen.',
+  'pairing-status':'Bekijk per tafel of er een koppeling is, of het apparaat online is en wanneer er voor het laatst contact was.',
   'tablet-start':'Open de algemene tabletlink. Een tablet kan daarmee via tafelnummer en een koppel-PIN worden gekoppeld.',
   'set-pin':'Open het venster om de koppel-PIN voor tafels in te stellen.',
   'save-pin':'Sla de koppel-PIN op die tablets gebruiken om een tafel te kiezen.',
@@ -4521,7 +4547,7 @@ function practiceHTML(){
    <div class="slots">${app.state.tables.map(t=>`<button class="theme-art w-${themeFor(t)}" data-action="table" data-table="${esc(t.id)}"><span>Tafel ${esc(t.id)} · ${winterThemes[themeFor(t)]}</span></button>`).join('')}</div>
    <p class="form-help">Open een tafel voor de bediening. Keer terug met Beheer. Wijzig de achtergrond bij Tafels & apparaten.</p></section>`;
 }
-function homeHTML(){const role=app.store?.role;return `<section class="panel home-intro"><div class="eyebrow">20 december 2026 · Sportcafé Hippo</div><h1>${app.mode==='viewer'?'Volg de Vedettencup':'Van eerste break tot finale'}</h1><p>${app.mode==='viewer'?'Bekijk de wedstrijden, uitslagen en poulestanden per tafel.':'32 koppels. Acht tafels. Eén gedeeld toernooi voor wedstrijdleiding, tafelverantwoordelijken en bezoekers.'}</p>${app.mode==='admin'?`<div class="tools">${btn('Nieuw toernooi','new','','')}${btn('Test met 32 koppels','demo','','gold')}${app.store?.kind==='local'?btn('Oefen met beslissingen','practice','','secondary'):''}${btn('Back-up importeren','import','','secondary')}</div>`:''}</section><div class="stack">${localNotice()}${app.store?.kind==='cloud'&&app.mode==='admin'&&role!=='admin'?`<div class="notice warn"><strong>Log in als wedstrijdleiding.</strong> ${btn('Inloggen','login','','secondary small')}</div>`:''}<section class="panel"><header><h2>${app.mode==='viewer'?'Beschikbare toernooien':'Toernooien'}</h2>${btn('Vernieuwen','refresh-list','','outline small')}</header>${app.list.length?`<div class="stack">${app.list.map(t=>`<div class="row between"><div><strong>${esc(t.name)}</strong><div class="small muted">${t.isTest?'Testtoernooi · ':''}${time(t.updatedAt)}${t.published?' · Kijken beschikbaar':''}</div></div>${btn('Openen','open-tournament',`data-id="${esc(t.id)}"`,'secondary')}</div>`).join('')}</div>`:`<div class="empty">${app.mode==='viewer'?'Er is nog geen gepubliceerd toernooi.':'Nog geen toernooi in deze omgeving. Maak een nieuw toernooi of begin met de 32 fictieve koppels.'}</div>`}</section></div>`;}
+function homeHTML(){const role=app.store?.role;return `<section class="panel home-intro"><div class="eyebrow">20 december 2026 · Sportcafé Hippo</div><h1>${app.mode==='viewer'?'Volg de Vedettencup':'Van eerste break tot finale'}</h1><p>${app.mode==='viewer'?'Bekijk de wedstrijden, uitslagen en poulestanden per tafel.':'32 koppels. Acht tafels. Eén gedeeld toernooi voor wedstrijdleiding, tafelverantwoordelijken en bezoekers.'}</p>${app.mode==='admin'?`<div class="tools">${btn('Nieuw toernooi','new','','')}${btn('Test met 32 koppels','demo','','gold')}${app.store?.kind==='local'?btn('Oefen met beslissingen','practice','','secondary'):''}${btn('Back-up importeren','import','','secondary')}</div>`:''}</section><div class="stack">${localNotice()}${app.store?.kind==='cloud'&&app.mode==='admin'&&role!=='admin'?`<div class="notice warn"><strong>Log in als wedstrijdleiding.</strong> ${btn('Inloggen','login','','secondary small')}</div>`:''}<section class="panel"><header><h2>${app.mode==='viewer'?'Beschikbare toernooien':'Toernooien'}</h2>${btn('Vernieuwen','refresh-list','','outline small')}</header>${app.list.length?`<div class="stack">${app.list.map(t=>`<div class="row between"><div><strong>${esc(t.name)}</strong><div class="small muted">${t.isTest?'Testtoernooi · ':''}${time(t.updatedAt)}${t.published?' · Kijken beschikbaar':''}</div></div><div class="tools">${app.mode==='admin'&&role==='admin'&&t.isTest?btn('Testtoernooi verwijderen','delete-test-tournament',`data-id="${esc(t.id)}"`,'danger small'):''}${btn('Openen','open-tournament',`data-id="${esc(t.id)}"`,'secondary')}</div></div>`).join('')}</div>`:`<div class="empty">${app.mode==='viewer'?'Er is nog geen gepubliceerd toernooi.':'Nog geen toernooi in deze omgeving. Maak een nieuw toernooi of begin met de 32 fictieve koppels.'}</div>`}</section></div>`;}
 function decisionSignal(){return `<div id="decision-signal" aria-live="polite">${alertsCount()&&!['decisions','rounds'].includes(app.page)?`<div class="notice warn row between vc-alert" role="status"><strong>${alertsCount()} openstaande ${alertsCount()===1?'melding':'meldingen'}</strong>${btn('Bekijk beslissingen','nav','data-page="decisions"','small')}</div>`:''}</div>`;}
 function adminHTML(){const t=app.state;let section='';switch(app.page){case'decisions':section=decisionHub();break;case'participants':section=participantsHTML();break;case'rounds':section=roundsHTML();break;case'matches':section=matchesHTML();break;case'tables':section=tablesHTML();break;case'settings':section=settingsHTML();break;case'log':section=logHTML();break;default:section=overviewHTML();}return `<div class="page-head"><div><div class="eyebrow">${t.isTest?'Oefenen met fictieve deelnemers':'Wedstrijdleiding'}</div><h1>${esc(t.name)}</h1><p class="muted small">${esc(t.settings.date)} · aanwezig ${esc(t.settings.arrivalTime)} · start ${esc(t.settings.startTime)} · ${t.pairs.length} koppels</p></div><span class="desk-emblem prize-cup" aria-hidden="true"></span><div class="tools">${btn('Kijken','view','','secondary')}${btn('Wissel toernooi','switch','','outline small')}</div></div>${navigation()}${decisionSignal()}<div class="stack">${app.status.pending?`<div class="notice warn"><strong>${app.status.pending} lokale wijziging(en) wachten op de server.</strong><p>Deze uitslagen zijn nog niet zichtbaar op andere apparaten.</p>${btn('Controleer synchronisatie','pending','','secondary small')}</div>`:''}${section}</div>`;}
 function phaseStrip(){const t=app.state;return `<div class="phase-list">${Object.entries(STAGES).filter(([id])=>id!=='R2'||t.settings.secondRound).map(([id,n])=>{const s=t.stages.find(s=>s.id===id);return `<span class="phase-pill ${s?.id===t.activeStageId?'active':s?'done':''}">${s?.status==='completed'?'✓ ':''}${n}${s?' · '+s.matches.filter(m=>m.status==='completed').length+'/'+s.matches.filter(m=>m.status!=='void').length:''}</span>`;}).join('')}</div>`;}
@@ -5506,16 +5532,40 @@ function adminResultControl(m){
   return btn(glyph(conflict||blocked?'alert':'edit',18),conflict?'compare':blocked?'to-decisions':'score',
    `data-match="${esc(m.id)}" ${conflict?'data-alert="'+esc(conflict.id)+'"':''} aria-label="${title} · ${esc(matchName(m,'a'))} VS ${esc(matchName(m,'b'))}" title="${title}"`,'outline small amend-game');
 }
-function pairingDescription(id){if(!app.pairings)return 'Koppeling nog niet gecontroleerd.';const p=app.pairings.find(p=>p.tableId===id);if(!p||!p.active)return 'Geen actieve apparaatkoppeling.';return '🔒 Vergrendeld · '+(p.online?'🟢 Online':'⚪ Niet recent bereikbaar')+' · laatste contact '+esc(time(p.lastSeenAt||p.claimedAt))+'.';}
+function pairingDetails(tableId){
+  const pair=app.pairings?.find(p=>String(p.tableId)===String(tableId));
+  const contact=pair?.lastSeenAt||pair?.claimedAt;
+  return {
+    active:pair?.active?'Gekoppeld':app.pairings?'Vrij':'Onbekend',
+    online:pair?.active?(pair.online?'Online':'Niet recent bereikbaar'):'—',
+    recent:!!pair?.active&&pair.online,
+    contact:contact?new Date(contact).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'
+  };
+}
+function pairingOverview(t){
+  const updated=app.pairingsChecked?.toLocaleTimeString('nl-NL',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit'});
+  return `<section class="panel"><header><div><h2>Koppelingenoverzicht</h2><p class="small muted">${esc(t.name)}${updated?' · Bijgewerkt om '+esc(updated):''}</p></div><div class="tools">${btn('Controleer koppelingen','pairing-status','','outline small')}${btn('Alle tafels ontkoppelen','revoke-all-devices','','danger small')}</div></header>
+  <div class="table-scroll"><table class="pairing-overview"><thead><tr><th scope="col">Tafel</th><th scope="col">Koppeling</th><th scope="col">Verbinding</th><th scope="col">Laatste contact</th></tr></thead><tbody>${t.tables.map(table=>{
+    const row=pairingDetails(table.id);
+    return `<tr><th scope="row">Tafel ${esc(table.id)}</th><td>${esc(row.active)}</td><td class="${row.recent?'pairing-online':''}">${esc(row.online)}</td><td>${esc(row.contact)}</td></tr>`;
+  }).join('')}</tbody></table></div></section>`;
+}
+async function refreshPairingStatus(){
+  if(app.store.kind!=='cloud'||app.store.role!=='admin'||!app.state)return;
+  const id=app.state.id,rows=await app.store.getPairingStatus(id);
+  if(app.state?.id===id&&app.page==='tables'){
+    app.pairings=rows;app.pairingsChecked=new Date();render();
+  }
+}
 function tablesHTML(){
   const t=app.state,online=app.store.kind==='cloud';
   const selected=t.tables.find(tb=>tb.id===app.focusTable);
   const scope=selected?[selected]:t.tables;
   const back=selected?`<div class="row between"><h2>Instellingen · Tafel ${esc(selected.id)}</h2><div class="tools">${btn('Alle tafels','nav','data-page="tables"','secondary small')}${btn('Terug naar Toernooiverloop','nav','data-page="rounds"','small')}</div></div>`:'';
   return `${back}${selected?'':`<div class="notice"><strong>Tabletinstellingen en koppelingen</strong><p>Kies per tafel een thema en koppel één apparaat. Bij overnemen verliest het vorige apparaat de schrijfrechten. Bedienen, pauzeren en vrijgeven doe je in Toernooiverloop.</p></div>`}
-    ${online?`<div class="tools">${btn('Tabletstart / tafelkeuze','tablet-start','','')}${btn('Koppel-PIN instellen','set-pin','','secondary')}${btn('Controleer koppelingen','pairing-status','','outline')}</div>`:localNotice()}
+    ${online?`<div class="tools">${btn('Tabletstart / tafelkeuze','tablet-start','','')}${btn('Koppel-PIN instellen','set-pin','','secondary')}${selected?btn('Controleer koppelingen','pairing-status','','outline small'):''}</div>${selected?'':pairingOverview(t)}`:localNotice()}
     <div class="grid auto ${selected?'focused-settings':''}">${scope.map(tb=>`<section class="panel" data-settings-table="${esc(tb.id)}"><header><div class="row"><span class="table-number">${esc(tb.id)}</span><h2>${esc(tb.name)}</h2></div></header>
-      <div class="stack"><p class="small muted">${pairingDescription(tb.id)}</p>${themesHTML(tb)}
+      <div class="stack">${online&&selected?(()=>{const row=pairingDetails(tb.id);return `<p class="small muted">${esc(row.active)} · ${esc(row.online)} · Laatste contact ${esc(row.contact)}</p>`;})():''}${themesHTML(tb)}
         ${online?`<div class="tools">${btn('Koppelen / overnemen','pair-device',`data-table="${tb.id}"`,'small')}${btn('Ontgrendelen / ontkoppelen','revoke-device',`data-table="${tb.id}"`,'outline small')}</div>`:''}
       </div></section>`).join('')}</div>`;
 }
@@ -5602,7 +5652,7 @@ function download(filename,data,mime='application/json'){const url=URL.createObj
 function chooseFile(accept='.json,application/json'){return new Promise(resolve=>{const el=document.createElement('input');el.type='file';el.accept=accept;el.addEventListener('change',()=>resolve(el.files[0]||null),{once:true});el.addEventListener('cancel',()=>resolve(null),{once:true});el.click();});}
 async function readFile(file){if(!file)return null;if(file.size>3000000)throw new Error('Dit bestand is groter dan 3 MB. Gebruik een Vedettencup JSON-back-up of een klein tekstbestand.');return file.text();}
 function backup(){download('Vedettencup_'+app.state.id+'_backup.json',JSON.stringify({application:'Vedettencup',build:E.VERSION,exportedAt:new Date().toISOString(),state:app.state},null,2));toast('Back-up klaargezet om te downloaden.');}
-async function loadTournament(id){if(id!==app.state?.id){resetResults();app.filterStage=null;app.returnPoint=null;}if(app.unsubscribe)app.unsubscribe();app.state=await app.store.get(id);if(!app.state)throw new Error('Dit toernooi is niet gevonden in de gekozen omgeving.');safeSet('vc.current.'+app.store.kind,id);app.unsubscribe=await app.store.subscribe(id,s=>{if(!s||(app.managedTable&&(!app.state||app.state.id!==id)))return;app.state=s;if(app.mode==='admin'&&app.page==='settings'){const signal=$('#decision-signal');if(signal)signal.outerHTML=decisionSignal();}if(!app.wizard&&!(app.mode==='admin'&&app.page==='settings'))render();});setRoute(app.mode,app.tableId,true);render();}
+async function loadTournament(id){if(id!==app.state?.id){resetResults();app.filterStage=null;app.returnPoint=null;app.pairings=null;app.pairingsChecked=null;app.focusTable=null;}if(app.unsubscribe)app.unsubscribe();app.state=await app.store.get(id);if(!app.state)throw new Error('Dit toernooi is niet gevonden in de gekozen omgeving.');safeSet('vc.current.'+app.store.kind,id);app.unsubscribe=await app.store.subscribe(id,s=>{if(!s||(app.managedTable&&(!app.state||app.state.id!==id)))return;app.state=s;if(app.mode==='admin'&&app.page==='settings'){const signal=$('#decision-signal');if(signal)signal.outerHTML=decisionSignal();}if(!app.wizard&&!(app.mode==='admin'&&app.page==='settings'))render();});setRoute(app.mode,app.tableId,true);render();if(app.mode==='admin'&&app.page==='tables')await refreshPairingStatus();}
 async function refreshList(){app.list=await app.store.list();render();}
 async function openHome(){if(app.managedTable)return;if(app.unsubscribe)app.unsubscribe();app.unsubscribe=null;app.state=null;app.wizard=null;setRoute(app.mode,null);await refreshList();}
 async function switchMode(mode,tableId=null){
@@ -5692,7 +5742,9 @@ case'decide':await decide();break;
 case'compare':await compareScores(d.alert,d.operation);break;
 case'save-comparison':await resolveScore();break;
 case'close-modal':closeModal();break;
-case'faq':showModal('FAQ · '+E.VERSION,`<div class="stack"><h3>Nieuw in v3.15 · 19 december</h3>
+case'faq':showModal('FAQ · '+E.VERSION,`<div class="stack"><h3>Nieuw in v3.16 · 19 december</h3>
+<p>In Tafels &amp; apparaten staat per tafel de koppeling, de verbinding en het laatste contact. Gebruik Alle tafels ontkoppelen om na bevestiging de koppelingen van dit toernooi in te trekken. In de toernooilijst kun je testtoernooien verwijderen.</p>
+<h3>Nieuw in v3.15 · 19 december</h3>
 <p>Bij gespreid starten worden vervolg­poules klaargezet. In Toernooiverloop kun je koppels of tafels wijzigen en elke poule apart vrijgeven. De tablet houdt de vorige eindstand in beeld tot de vrijgave.</p>
 <h3>Nieuw in v3.14 · 19 december</h3>
 <p>Kies in de wizard of bij Punten en doorstroming of de tussenronde gespreid kan beginnen. Per vier definitieve beginpoules spreidt de app de koppels over vier vervolg­poules. Bij Eerst controleren kan de wedstrijdleiding vóór de start koppels wisselen en zelf de tafel kiezen.</p>
@@ -5754,10 +5806,7 @@ case'table-settings':case'nav':{
   app.focusTable=a==='table-settings'?d.table:null;
   app.page=app.focusTable?'tables':d.page;app.wizard=null;
   render();window.scrollTo(0,0);
-  if(app.page==='tables'){
-    const id=app.state.id,rows=await app.store.getPairingStatus(id);
-    if(app.state?.id===id&&app.page==='tables'){app.pairings=rows;render();}
-  }
+  if(app.page==='tables')await refreshPairingStatus();
   break;
 }
 case'new':if(app.store.kind==='cloud'&&app.store.role!=='admin'){loginModal();break;}newWizard();break;
@@ -5766,6 +5815,17 @@ case'practice':await practice();break;
 case'demo':{if(app.store.kind==='cloud'&&app.store.role!=='admin'){loginModal();break;}let t=E.demoTournament();t.id=uid('test32');t.name='TEST · Vedettencup 32 koppels';t.isTest=true;t=await app.store.create(t);app.page='rounds';await loadTournament(t.id);toast('Testtoernooi klaar. Controleer en start de eerste ronde.');break;}
 case'open-tournament':await loadTournament(d.id);break;
 case'refresh-list':await refreshList();break;
+case'delete-test-tournament':{
+  const target=app.list.find(t=>t.id===d.id);
+  if(app.mode!=='admin'||app.store.role!=='admin'||!target?.isTest)break;
+  if(!window.confirm('Testtoernooi “'+target.name+'” definitief verwijderen? Wedstrijden, uitslagen en koppelingen van dit testtoernooi verdwijnen.'))break;
+  await app.store.deleteTestTournament(target.id);
+  const recentKey='vc.current.'+app.store.kind;
+  if(safeGet(recentKey)===target.id)safeSet(recentKey,'');
+  await refreshList();
+  toast('Testtoernooi verwijderd.');
+  break;
+}
 case'refresh':if(app.managedTable&&!app.state){await refreshTableSetup();break;}if(app.state)await loadTournament(app.state.id);else await refreshList();toast('Actuele stand opgehaald.');break;
 case'view':await switchMode('viewer',null);break;
 case'viewer-table':await switchMode('viewer',d.table);break;
@@ -5846,8 +5906,16 @@ case'disable-pin':if(window.confirm('PIN-koppeling uitschakelen? QR blijft besch
 case'setup-refresh':await refreshTableSetup();break;
 case'pin-claim':{const pin=$('#table-pin').value,table=$('#setup-table').value;if(!/^\d{4}$/.test(pin)||!table)throw new Error('Kies een vrije tafel en voer vier cijfers in.');const binding=await app.store.claimTablePin(app.setupId,table,pin);await activateManagedTable(binding);break;}
 case'pair-device':await pairDevice(d.table);break;
-case'pairing-status':app.pairings=await app.store.getPairingStatus(app.state.id);render();toast('Tafelkoppelingen gecontroleerd.');break;
-case'revoke-device':if(!window.confirm('Deze tablet ontgrendelen? De invoerrechten vervallen; het apparaat keert online terug naar tafelkeuze.'))break;await app.store.revokeTable(app.state.id,d.table);app.pairings=await app.store.getPairingStatus(app.state.id);render();toast('Tablet ontgrendeld.');break;
+case'pairing-status':await refreshPairingStatus();toast('Tafelkoppelingen gecontroleerd.');break;
+case'revoke-all-devices':{
+  const target=app.state;
+  if(app.mode!=='admin'||app.store.role!=='admin'||app.store.kind!=='cloud'||!target)break;
+  if(!window.confirm('Alle tafels van “'+target.name+'” ontkoppelen? De tablets verliezen hun invoerrechten en eerder gemaakte QR-codes vervallen.'))break;
+  await app.store.revokeAllTables(target.id);
+  if(app.state?.id===target.id){await refreshPairingStatus();toast('Alle tafels van dit toernooi zijn ontkoppeld.');}
+  break;
+}
+case'revoke-device':if(!window.confirm('Deze tablet ontgrendelen? De invoerrechten vervallen; het apparaat keert online terug naar tafelkeuze.'))break;await app.store.revokeTable(app.state.id,d.table);await refreshPairingStatus();toast('Tablet ontgrendeld.');break;
 case'publish':{if(!app.state.published&&!window.confirm('Kijken publiceren? Koppelnamen, planning en standen worden zichtbaar voor bezoekers met toegang tot dit project.'))break;app.state=await app.store.publish(app.state.id,!app.state.published);render();toast(app.state.published?'Kijken is gepubliceerd.':'Kijken is niet langer openbaar.');break;}
 case'viewer-link':await viewerLink();break;
 case'copy-link':{const el=$('#copy-link');try{await navigator.clipboard.writeText(el.value);toast('Link gekopieerd.');}catch{el.select();document.execCommand('copy');toast('Link geselecteerd om te kopiëren.');}break;}
@@ -5911,7 +5979,10 @@ async function openManagedTable(r){app.managedTable=true;app.setupId=r.get('tour
 setInterval(refreshTimes,30000);
 document.addEventListener('visibilitychange',refreshTimes);
 // Refresh presence only while the administrator is looking at the table overview.
-adminStatusTimer=setInterval(async()=>{if(app.busy||app.mode!=='admin'||app.page!=='tables'||!app.state||app.store?.kind!=='cloud'||app.store.role!=='admin'||document.visibilityState==='hidden')return;const id=app.state.id;try{const rows=await app.store.getPairingStatus(id);if(app.state?.id===id&&app.page==='tables'&&!app.busy&&!$('#modal').open){app.pairings=rows;render();}}catch{}},30000);
+adminStatusTimer=setInterval(async()=>{
+  if(app.busy||app.mode!=='admin'||app.page!=='tables'||document.visibilityState==='hidden'||$('#modal').open)return;
+  try{await refreshPairingStatus();}catch{}
+},30000);
 async function boot(){try{const r=route();app.mode=viewerBuild?'viewer':(safeGet('vc.tableDevice')?'table':r.get('mode')||'admin');if(!['admin','table','viewer'].includes(app.mode))app.mode='admin';app.tableId=r.get('table');if(!viewerBuild&&app.mode==='table'&&(r.get('pair')||safeGet('vc.tableDevice')))app.managedTable=true;app.config=readJSON(safeGet('vc.config'),null);if(!app.config&&!isFile){try{const response=await fetch((viewerBuild?'../':'./')+'vedetten-config.json',{cache:'no-store'});if(response.ok){const cfg=await response.json();if((cfg.firebase||cfg).projectId&&!/VUL_|JOUW_|voorbeeld|example/i.test((cfg.firebase||cfg).projectId)){app.config=cfg;if(!safeGet('vc.connection'))app.connection='cloud';}}}catch{}}
 if(!viewerBuild&&app.mode==='table'&&!isFile&&app.config)app.connection='cloud';if(app.managedTable&&app.connection!=='cloud')throw new Error('De gedeelde Firebase-configuratie ontbreekt. Open de online tabletlink opnieuw.');
 const deskRoute=!viewerBuild&&!app.managedTable&&app.mode==='table'&&app.tableId&&r.get('preview')==='1'&&!r.get('pair');
