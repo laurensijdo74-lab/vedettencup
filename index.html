@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102b26">
-<meta name="vedetten-build" content="2026.12.19-vedetten.3.12">
+<meta name="vedetten-build" content="2026.12.19-vedetten.3.13">
 <title>Vedettencup · Toernooibeheer</title>
 <style>:root{color-scheme:dark;--bg:#091714;--panel:#132923;--panel2:#1a342d;--ink:#f3f6f0;--muted:#aec3b9;--line:#355047;--brand:#70e1ac;--brand-ink:#08271c;--gold:#ffda8b;--blue:#6ecbff;--bad:#ff9e9a;--warn:#ffdc91;--radius:15px;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;letter-spacing:-.025em}h2{font-size:1.25rem;line-height:1.25}h3{font-size:1rem}p+p{margin-top:.65em}a{color:var(--blue)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}input,select,textarea{border:1px solid #536c61;background:#0d211a;border-radius:8px;padding:10px 12px;width:100%;min-width:0}input[type=checkbox],input[type=radio]{width:21px;height:21px;accent-color:var(--brand);flex:0 0 auto}textarea{min-height:145px;resize:vertical;font-size:.92rem}label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:650}label.check{flex-direction:row;align-items:center;padding:10px 0;gap:10px}label small{font-weight:400;color:var(--muted)}button,.btn{touch-action:manipulation}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--brand);color:var(--brand-ink);padding:10px 17px;border-radius:9px;border:1px solid var(--brand);font-weight:750;text-decoration:none;line-height:1.2}.btn:hover:not(:disabled){filter:brightness(1.1)}.btn.secondary{background:#1c382f;border-color:#51685f;color:var(--ink)}.btn.outline{background:transparent;border-color:var(--line);color:var(--ink)}.btn.danger{background:#431f20;border-color:#9c4a4b;color:#ffc3c0}.btn.gold{background:var(--gold);color:#32240b;border-color:var(--gold)}.btn.small{min-height:40px;padding:7px 12px;font-size:.87rem}.btn.wide{width:100%}.btn.icon{padding:9px;min-width:44px}button:hover .underline{text-decoration:underline}.skip{position:absolute;left:8px;top:-99px;background:white;color:black;padding:10px;z-index:100}.skip:focus{top:8px}
@@ -546,6 +546,24 @@ body.beheer{
 }
 @media print{.beheer .nav,.desk-switch,.ledger-tools{display:none!important}.beheer .panel{color:#000!important;background:white!important}}
 
+/* Hulpmodus bij Beheer. De bolletjes nemen geen ruimte in de indeling in. */
+.has-action-help{position:relative}
+.action-help-dot{position:absolute;top:0;right:0;z-index:2;width:20px;height:20px;display:grid;place-items:center;cursor:help;pointer-events:auto}
+.action-help-dot::after{content:"";width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:#df3044;border:1px solid #fff;box-shadow:0 0 0 1px #44000a}
+.action-help-dot:hover::after{background:#ff6072;width:11px;height:11px}
+button.has-action-help:disabled{pointer-events:none}
+.help-mode-toggle[aria-pressed=true]{border-color:#ff8a98;color:#ffe0e4}
+#action-help-dialog{max-width:min(460px,calc(100vw - 24px))}
+#action-help-dialog p{line-height:1.55}
+.preflight{border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}
+#modal .preflight{margin:0}
+.preflight h3{margin:0;font-size:1.05rem}
+.preflight .form-help{margin:4px 0 10px}
+.preflight-items{display:grid;gap:7px}
+.preflight-items label{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:9px;padding:8px 0;border-top:1px solid var(--line)}
+.preflight-items input{width:17px;height:17px;margin:3px 0 0}
+.preflight-items small{display:block;color:var(--muted);margin-top:3px}
+
 /* Vedettencup 3.3. All selectors are limited to the director's workspace.
    Tablet art and tournament state keep their own per-table choices. */
 body.beheer{
@@ -961,6 +979,11 @@ body.winter .wc-bank span{line-height:1.16}
 <a class="skip" href="#content">Naar inhoud</a>
 <div id="app"><main class="wrap"><section class="panel"><h1>Vedettencup wordt geopend</h1><p>Toernooi en tafelverbinding ophalen…</p></section></main></div>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
+<dialog id="action-help-dialog" aria-labelledby="action-help-title" aria-describedby="action-help-text">
+  <div class="dialog-head"><h2 id="action-help-title"></h2></div>
+  <p id="action-help-text"></p>
+  <div class="modal-actions"><button type="button" class="btn" id="action-help-close" autofocus>Sluiten</button></div>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="winner" role="status" aria-live="polite" hidden></div>
 <noscript>Schakel JavaScript in om dit toernooi te openen.</noscript>
@@ -972,7 +995,7 @@ body.winter .wc-bank span{line-height:1.16}
   else root.VCEngine = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '2026.12.19-vedetten.3.12';
+  const VERSION = '2026.12.19-vedetten.3.13';
   const IDS = ['R1', 'R2', 'QF', 'SF', 'F'];
   const NAMES = { R1: '1e ronde', R2: 'Tussenronde', QF: 'Kwartfinale', SF: 'Halve finale', F: 'Finale' };
   const TABLE_COMMANDS = new Set(['MATCH_BANK', 'MATCH_RESULT', 'CLEAR_RESULT', 'PRIORITIZE_MATCH', 'PAUSE','START_POOL']);
@@ -3997,6 +4020,190 @@ module.exports = QRCode;
   else root.VCTeamPdf={parse};
 })(globalThis);
 </script>
+<script>(function(){
+'use strict';
+const explanations={
+  home:'Ga naar de startpagina. Daar open je een bestaand toernooi of maak je een nieuw toernooi.',
+  'help-mode':'Zet de hulpmodus aan of uit. Klik op een rood bolletje voor uitleg. Met een knop geselecteerd via Tab kun je ook op ? drukken.',
+  new:'Open de wizard voor een nieuw toernooi. Je stelt koppels, spelregels, tafels en het schema in voordat je de ronde start.',
+  'open-tournament':'Open dit opgeslagen toernooi in de huidige weergave.',
+  switch:'Keer terug naar de lijst met toernooien om een ander toernooi te kiezen.',
+  demo:'Maak een apart testtoernooi met 32 fictieve koppels.',
+  practice:'Maak een lokaal oefentoernooi met voorbeeldresultaten en situaties die een beslissing vragen.',
+  'refresh-list':'Haal de lijst met toernooien opnieuw op.',
+  refresh:'Haal de meest recente toernooigegevens op.',
+  backup:'Download een JSON-back-up van dit toernooi, inclusief deelnemers, instellingen en uitslagen.',
+  import:'Lees een Vedettencup-JSON-back-up in als toernooi.',
+  'import-team-pdf':'Lees koppels, poules en fysieke tafelnummers uit de Vedettencup-PDF. Controleer het voorstel voordat je toepast. Dit kan vóór de eerste uitslag.',
+  'export-pairs':'Download de lijst met koppels als tekstbestand, één koppel per regel.',
+  'flow-rules':'Bekijk hoe koppels doorgaan en welke puntentelling en regels gelden bij een gelijke stand.',
+  'flow-history':'Bekijk de standen per ronde, inclusief eerder gespeelde rondes.',
+  'flow-options':'Open de tafelbediening voor pauzeren, centrale invoer en vrijgeven. Kies in het venster de juiste tafel.',
+  'flow-view':'Wissel tussen de lopende ronde en het voorstel voor de volgende ronde.',
+  propose:'Genereer een nieuw voorstel. Kijk na of de poules en tafelnummers kloppen voordat je de ronde start.',
+  'start-stage':'Activeer het gecontroleerde rondevoorstel voor alle tafels. Bij een pouleronde kunnen de tafels hun eigen poule vervolgens openen.',
+  'admin-start':'Start deze poule op de gekozen tafel vanuit Beheer.',
+  'open-pool':'Start deze poule en toon de eerste wedstrijd.',
+  table:'Open het tafelscherm. Hier zie je de actieve wedstrijd, het programma en de stand.',
+  'table-settings':'Open de instellingen van deze fysieke tafel, waaronder tablet, QR-koppeling en thema.',
+  'table-scores':'Ga naar Uitslagen met een filter voor deze tafel.',
+  'viewer-table':'Open het programma en de stand van deze tafel in de kijkweergave.',
+  admin:'Keer terug naar Beheer.',
+  view:'Open de kijkweergave van het huidige toernooi.',
+  publish:'Maak de kijkpagina van dit toernooi openbaar of schakel de publicatie weer uit. De knop geeft de actie aan.',
+  'viewer-link':'Toon de QR-code en kopieerbare kijklink voor bezoekers van dit toernooi.',
+  'copy-link':'Kopieer de link uit dit venster naar het klembord.',
+  score:'Open de uitslaginvoer voor deze wedstrijd. Controleer koppels, winnaar en eventuele bankshots.',
+  'save-score':'Sla de ingevoerde uitslag of correctie op. De stand en het programma worden bijgewerkt.',
+  'clear-score':'Verwijder de opgeslagen uitslag volgens de controles van de app. De wedstrijd komt weer open.',
+  pick:'Selecteer dit koppel als winnaar. Gebruik Uitslag opslaan om de uitslag definitief vast te leggen.',
+  'mark-bank':'Markeer of verwijder het gecallde bankshot voor dit koppel vóór je de uitslag opslaat.',
+  bank:'Wijzig de registratie van het gecallde bankshot voor dit koppel.',
+  'commit-result':'Sla de geselecteerde winnaar, frames en bankshots op. Daarna gaat het tafelscherm naar de volgende partij.',
+  priority:'Haal deze open wedstrijd naar voren in het programma van de tafel.',
+  'pause-all':'Pauzeer of hervat de invoer voor het hele toernooi.',
+  'pause-table':'Pauzeer of hervat de invoer voor deze tafel.',
+  'release-table':'Geef deze tafel vrij voor verhuur of neem hem weer terug in het toernooi.',
+  'pair-device':'Maak een nieuwe koppel-QR voor deze tafel. Scan hem met de tablet die hier uitslagen moet registreren.',
+  'revoke-device':'Trek de bestaande koppeling van deze tafel in. Je kunt daarna een ander apparaat koppelen.',
+  'pairing-status':'Bekijk welke apparaten aan tafels gekoppeld zijn.',
+  'tablet-start':'Open de algemene tabletlink. Een tablet kan daarmee via tafelnummer en een koppel-PIN worden gekoppeld.',
+  'set-pin':'Open het venster om de koppel-PIN voor tafels in te stellen.',
+  'save-pin':'Sla de koppel-PIN op die tablets gebruiken om een tafel te kiezen.',
+  'disable-pin':'Schakel koppelen met de algemene PIN uit. Afzonderlijke QR-koppelingen blijven beschikbaar.',
+  'pin-claim':'Koppel dit apparaat via het gekozen tafelnummer en de koppel-PIN.',
+  compare:'Bekijk de twee gemelde uitslagen voor dezelfde wedstrijd voordat je beslist.',
+  'save-comparison':'Leg vast welke uitslag geldt en werk de stand bij.',
+  decision:'Kies hoe deze gelijke stand wordt opgelost, bijvoorbeeld met een play-off.',
+  plan:'Bekijk of wijzig de reservering voor deze play-off zolang er nog geen uitslag staat.',
+  decide:'Sla het gekozen besluit en, bij een play-off, de tafel en het wedstrijdformat op.',
+  'reset-format':'Zet de gekozen play-off terug op het standaardformat van deze ronde.',
+  'to-decisions':'Open Beslissingen in Beheer en bekijk meldingen over gelijke standen en uitslagen.',
+  'choose-pair':'Kies de koppels die je wilt wisselen of het koppel dat je wilt vervangen.',
+  'pick-pair':'Selecteer dit koppel voor de gekozen handeling in de indeling.',
+  'cancel-pick':'Stop het selecteren van koppels en ga terug naar de indeling.',
+  'ko-replace':'Open de vervangingsoptie voor een koppel in een knock-outwedstrijd.',
+  'ko-pair':'Selecteer het koppel in deze knock-outwedstrijd voor de vervanging.',
+  'move-pool':'Kies een andere tafel voor deze poule zolang de indeling nog gewijzigd mag worden.',
+  'layout-confirm':'Pas de wijziging toe die in dit venster staat. Controleer eerst de namen en tafelnummers.',
+  'order-dialog':'Bekijk de volgorde en wachttijd en kies een wedstrijdprogramma voor beschikbare poules van vier.',
+  'save-order':'Sla de gekozen volgorde op voor deze poule of voor alle geselecteerde tafels.',
+  'edit-participants':'Wijzig de deelnemerslijst vóór de start van de eerste ronde.',
+  'save-participants':'Sla de deelnemerslijst op. Controleer daarna het voorstel voor de eerste ronde.',
+  'edit-reserves':'Bekijk en bewerk de reservelijst. Vanuit dit venster kun je vóór de eerste uitslag een reserve aan een poule toevoegen.',
+  'reserves-file':'Voeg reservekoppels uit een tekstbestand toe aan het invoerveld.',
+  'save-reserves':'Sla de reservekoppels op zodat je ze kunt inzetten.',
+  'make-reserve':'Haal dit koppel uit de deelnemerslijst en zet het op de reservelijst.',
+  'add-reserve-dialog':'Kies een reservekoppel en een poule. Alleen het programma van die tafel wordt opnieuw berekend.',
+  withdraw:'Open de afmelding voor dit koppel en kies hoe eerder gespeelde partijen worden behandeld.',
+  'save-withdraw':'Sla de afmelding en de gekozen behandeling van uitslagen op.',
+  'save-settings':'Sla de toernooi-instellingen op voor de gekozen ronde of rondes.',
+  'reset-stage':'Open het herstelvenster om een ronde terug te zetten. Lees daarin welke uitslagen of vervolgrondes vervallen.',
+  'do-reset':'Voer de bevestigde terugzetactie uit. Controleer eerst welke gegevens het venster noemt.',
+  'score-order':'Kies of Uitslagen chronologisch of per poule wordt getoond.',
+  'score-status':'Filter Uitslagen op de gekozen wedstrijdstatus.',
+  'score-table':'Toon de wedstrijden van deze tafel, of van alle tafels.',
+  'reset-score-filters':'Wis zoektekst en filters in Uitslagen.',
+  pending:'Bekijk lokaal bewaarde wijzigingen die nog op synchronisatie wachten.',
+  'pending-detail':'Open de details van deze wijziging om te zien wat nog niet bevestigd is.',
+  reconcile:'Probeer de openstaande lokale wijzigingen met de online omgeving te synchroniseren.',
+  'discard-pending':'Verwijder deze nog niet gesynchroniseerde wijziging na controle.',
+  'desk-appearance':'Kies een thema voor Beheer op deze browser.',
+  'desk-theme':'Gebruik dit thema voor Beheer.',
+  'preview-prize':'Toon een voorbeeld van de winnaarspopup zonder een uitslag in te voeren.',
+  fullscreen:'Schakel de volledige schermweergave in of uit.',
+  presentation:'Kies de weergave voor live volgen, terugkijken of prijsuitreiking.',
+  print:'Open het afdrukvenster van de browser.',
+  connection:'Controleer of de app gedeeld online of lokaal draait. Hier kun je ook inloggen.',
+  'save-connection':'Pas de gekozen lokale of online verbinding toe.',
+  login:'Open het inlogvenster voor een bestaand beheeraccount.',
+  'do-login':'Meld je aan met dit Firebase-beheeraccount.',
+  logout:'Meld het beheeraccount af in deze browser.',
+  'setup-refresh':'Controleer of de tablet inmiddels gekoppeld of ontgrendeld is.',
+  faq:'Bekijk veelgestelde vragen, wijzigingen en de actuele appversie.',
+  'close-modal':'Sluit dit venster en keer terug naar het vorige scherm.',
+  'wizard-next':'Ga naar de volgende stap. De wizard controleert de invoer op deze pagina.',
+  'wizard-prev':'Ga terug naar de vorige stap en bekijk of wijzig de eerdere keuzes.',
+  'cancel-wizard':'Sluit de wizard zonder een nieuw toernooi aan te maken.',
+  'wizard-team-pdf':'Importeer koppels, poules en tafelnummers uit de Vedettencup-teamlijst.',
+  'wizard-file':'Vul deze wizardstap vanuit een tekst- of CSV-bestand in.',
+  'wizard-demo':'Vul de deelnemerslijst met fictieve koppels om de wizard te oefenen.',
+  'wizard-create':'Maak het toernooi aan met de getoonde indeling. Daarna kun je in Toernooiverloop de eerste ronde starten.',
+  'technical-checklist':'Open de technische checklist voor de laptop, tablets, live synchronisatie en uitval.'
+};
+const pages={
+  overview:'Bekijk de voortgang van het toernooi en de status van de tafels.',
+  decisions:'Bekijk open beslissingen, gelijke standen en gemelde scoreverschillen.',
+  participants:'Bekijk de koppels en beheer de reservelijst.',
+  rounds:'Beheer de lopende ronde, controleer voorstellen en open de tafelschermen.',
+  matches:'Zoek en filter wedstrijden, voer uitslagen in en corrigeer opgeslagen scores.',
+  tables:'Koppel tablets, controleer hun status en stel thema’s in per fysieke tafel.',
+  settings:'Bekijk of wijzig de toernooi-instellingen.',
+  log:'Bekijk de geregistreerde wijzigingen en beslissingen.'
+};
+const controlSelector='button[data-action], a[data-action], [role="button"][data-action]';
+let enabled=false,scheduled=false,previousFocus=null;
+const dialog=()=>document.getElementById('action-help-dialog');
+function description(control){
+  const action=control.dataset.action;
+  return action==='nav'?pages[control.dataset.page]:explanations[action]||pages[action];
+}
+function decorate(){
+  scheduled=false;
+  for(const control of document.querySelectorAll(controlSelector)){
+    const existing=Array.from(control.children).find(child=>child.classList.contains('action-help-dot'));
+    if(!enabled){
+      if(existing){existing.remove();control.classList.remove('has-action-help');control.removeAttribute('aria-keyshortcuts');}
+      continue;
+    }
+    if(existing)continue;
+    const dot=document.createElement('span');
+    dot.className='action-help-dot';
+    dot.setAttribute('aria-hidden','true');
+    dot.title='Uitleg over deze knop';
+    control.classList.add('has-action-help');
+    control.setAttribute('aria-keyshortcuts','Shift+/');
+    control.append(dot);
+  }
+}
+function refresh(){
+  if(!scheduled){scheduled=true;requestAnimationFrame(decorate);}
+}
+function show(control){
+  const window=dialog();
+  const title=control.getAttribute('aria-label')||control.textContent.trim()||control.title||'Functie';
+  window.querySelector('h2').textContent=title;
+  window.querySelector('p').textContent=description(control)||'Deze knop opent of bedient '+title+'. Controleer een eventuele bevestiging voordat je iets opslaat.';
+  previousFocus=control;
+  if(!window.open)window.showModal();
+}
+document.addEventListener('click',event=>{
+  const dot=event.target.closest('.action-help-dot');
+  if(!enabled||!dot)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  show(dot.parentElement);
+},true);
+document.addEventListener('keydown',event=>{
+  if(!enabled||event.key!=='?')return;
+  const control=event.target.closest(controlSelector);
+  if(!control)return;
+  event.preventDefault();
+  show(control);
+},true);
+document.getElementById('action-help-close').addEventListener('click',()=>dialog().close());
+dialog().addEventListener('close',()=>{
+  if(previousFocus?.isConnected&&!previousFocus.disabled)previousFocus.focus({preventScroll:true});
+  previousFocus=null;
+});
+const observer=new MutationObserver(()=>{if(enabled)refresh();});
+observer.observe(document.getElementById('app'),{childList:true,subtree:true});
+observer.observe(document.getElementById('modal'),{childList:true,subtree:true});
+window.VCAdminHelp={
+  setEnabled(next){enabled=!!next;if(!enabled&&dialog().open)dialog().close();refresh();}
+};
+})();
+</script>
 <script>/* Vedettencup functional edition — independent build based on the supplied Poolbeheer/Kijken workflows. */
 (function(){
 'use strict';
@@ -4059,10 +4266,29 @@ function chooseDeskTheme(id){
   closeModal();
   toast(adminThemes[id].name+' · '+(safeGet(themeKey)===id?'op dit apparaat gekozen':'actief tot het sluiten van dit tabblad'));
 }
-function header(){return `<header class="topbar"><a class="brand" ${app.managedTable?'aria-disabled="true"':'href="#" data-action="home"'}><span class="ball"><span>8</span></span><span><strong>VEDETTENCUP</strong><small>${app.mode==='table'?'Tafelbediening':app.mode==='viewer'?'Kijken':'Wedstrijdleiding'}</small></span></a><div class="tools">${statusHTML()}${app.state?.isTest?'<span class="debug-label">TESTTOERNOOI</span>':''}${app.mode==='admin'?themeButton()+btn('FAQ / versie','faq','','outline small')+btn('Verbinding','connection','','outline small'):''}${app.state&&app.mode==='admin'?btn('Back-up','backup','','secondary small'):''}${app.mode!=='admin'?btn('Volledig scherm','fullscreen','','outline small'):''}</div></header>`;}
+function adminHelpAvailable(){
+  return !viewerBuild&&!app.managedTable&&app.store?.role==='admin'&&(app.mode==='admin'||adminTable());
+}
+function helpToggle(){
+  if(!adminHelpAvailable())return '';
+  const enabled=safeGet('vc.adminHelp')==='on';
+  return btn(enabled?'Hulp aan':'Hulpmodus','help-mode',`type="button" aria-pressed="${enabled}"`,'outline small help-mode-toggle');
+}
+function toggleHelp(button){
+  if(!adminHelpAvailable())return;
+  const enabled=button.getAttribute('aria-pressed')!=='true';
+  safeSet('vc.adminHelp',enabled?'on':'off');
+  button.setAttribute('aria-pressed',String(enabled));
+  if(button.firstChild?.nodeType===Node.TEXT_NODE)button.firstChild.nodeValue=enabled?'Hulp aan':'Hulpmodus';
+  window.VCAdminHelp?.setEnabled(enabled);
+  if(enabled)toast('Klik op een rood bolletje voor uitleg.');
+}
+
+function header(){return `<header class="topbar"><a class="brand" ${app.managedTable?'aria-disabled="true"':'href="#" data-action="home"'}><span class="ball"><span>8</span></span><span><strong>VEDETTENCUP</strong><small>${app.mode==='table'?'Tafelbediening':app.mode==='viewer'?'Kijken':'Wedstrijdleiding'}</small></span></a><div class="tools">${statusHTML()}${app.state?.isTest?'<span class="debug-label">TESTTOERNOOI</span>':''}${app.mode==='admin'?themeButton()+helpToggle()+btn('FAQ / versie','faq','','outline small')+btn('Verbinding','connection','','outline small'):''}${app.state&&app.mode==='admin'?btn('Back-up','backup','','secondary small'):''}${app.mode!=='admin'?btn('Volledig scherm','fullscreen','','outline small'):''}</div></header>`;}
 function navigation(){const pages=[['overview','Overzicht'],['decisions','Beslissingen'+(alertsCount()?' ('+alertsCount()+')':'')],['participants','Koppels'],['rounds','Toernooiverloop'],['matches','Uitslagen'],['tables','Tafels & apparaten'],['settings','Instellingen'],['log','Logboek']];return `<nav class="nav" aria-label="Beheer">${pages.map(([id,n])=>`<button data-action="nav" data-page="${id}" ${app.page===id?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`;}
 function localNotice(){return app.store?.kind==='local'?`<div class="notice warn"><strong>Lokale test op dit apparaat.</strong> ${isFile?'Open tafelbediening met de knoppen in deze app.':'Tabbladen op hetzelfde browserprofiel delen deze lokale test.'} Andere telefoons en tablets delen pas gegevens nadat Firebase is gekoppeld. ${app.mode==='admin'?'<button class="link-button" data-action="connection">Online verbinding instellen</button>':''}</div>`:'';}
 function render(){
+  window.VCAdminHelp?.setEnabled(adminHelpAvailable()&&safeGet('vc.adminHelp')==='on');
   flowResize?.disconnect();
   const input=$('#find-match'),typing=input&&input===document.activeElement;
   const sel=typing?[input.selectionStart,input.selectionEnd]:null;
@@ -4920,6 +5146,7 @@ function roundsHTML(){
   return `<div class="flow-hub ${s&&!draft&&!choosing?'on-air':''}">
     <div class="flow-toolbar"><h1 title="${esc(t.name)}">${esc(t.name)}</h1><div class="tools">
       ${pdfLayoutButton()}
+      ${E.canImportTeamLayout(t)?btn('Checklist','technical-checklist','','outline small'):''}
       ${btn('Doorstroming','flow-rules','','outline small')}
       ${s?btn('Standen per ronde','flow-history','','outline small'):''}
       ${btn('Tafelbediening','flow-options','','secondary small')}
@@ -5030,6 +5257,7 @@ function adminTableNav(t){
     ${btn('Beheer','admin','','admin-exit')}
     ${step(-1,'Vorige tafel')}<div>${tables.map(q=>tableButton(q.id,'table',q===t)).join('')}</div>${step(1,'Volgende tafel')}
     ${btn('Uitslagen','table-scores',`data-table="${esc(t.id)}"`,'admin-exit')}
+    ${helpToggle()}
     <label class="desk-popup-option"><input id="admin-winner-popup" type="checkbox" ${app.adminWinnerPopup?'checked':''}>Winnaarspopup</label>
   </nav>`;
 }
@@ -5071,7 +5299,40 @@ function getSettings(container,base){const s=clone(base);for(const el of contain
     if((key==='playoffTable'&&base.playoffTable===undefined&&val==='admin')||
        (bits[0]==='qualificationTie'&&base.qualificationTie?.[bits[1]]===undefined&&val==='legacy'))continue;
     let at=s;for(const b of bits.slice(0,-1)){if(!at[b])at[b]={};at=at[b];}at[bits.at(-1)]=val;}return s;}
-function newWizard(){app.wizard={step:0,seed:Date.now()+Math.random(),name:'Kerst Vedettencup 2026',isTest:false,count:8,mode:'pairs',pairText:'',personText:'',fixedText:'',layoutText:'',settings:{...E.defaultSettings(),qualificationTie:{R2:'playoff',QF:'playoff'},playoffTable:'admin'},pairs:[],persons:[],importLayout:null,error:null};render();}
+const technicalChecks=[
+  ['beheer','Beheerlaptop online','Log in met een beheeraccount en controleer of Online bevestigd verschijnt.'],
+  ['network','Verbinding op locatie','Controleer de wifi bij de tafels. Leg een telefoon met mobiele data of hotspot klaar als reserve.'],
+  ['power','Tablets genummerd en opgeladen','Leg de tablets van tafel 1 tot en met 8 op de juiste plek. Houd laders bij de hand en controleer de schermslaaptijd.'],
+  ['paired','Tablets aan de juiste tafels gekoppeld','Koppel ze vanuit het juiste toernooi met de QR per tafel of de centrale koppel-PIN. Controleer het tafelnummer op elk scherm.'],
+  ['sync','Testuitslag live gecontroleerd','Voer in een apart testtoernooi één uitslag op een tablet in en controleer of die meteen in Beheer verschijnt.'],
+  ['fallback','Reserve-invoer klaar','Zorg dat de wedstrijdleiding een uitslag via Toernooiverloop kan invoeren en weet hoe een tablet wordt overgenomen. Maak een JSON-back-up van de indeling.']
+];
+const checklistKey=id=>'vc.technicalChecklist.'+id;
+function checklistState(){
+  return app.wizard?.technicalChecklist||(app.state?readJSON(safeGet(checklistKey(app.state.id)),{}):{});
+}
+function checklistCount(values){
+  return technicalChecks.filter(([key])=>values[key]).length+' van '+technicalChecks.length+' afgevinkt';
+}
+function technicalChecklist(){
+  const values=checklistState();
+  return `<section class="preflight" aria-labelledby="technical-checklist-title">
+    <div class="row between"><h3 id="technical-checklist-title">Technische checklist voor de start</h3>
+      <span class="small muted" data-checklist-count aria-live="polite">${checklistCount(values)}</span></div>
+    <p class="form-help">Vink af wat je zelf hebt gecontroleerd. Je kunt het toernooi alvast aanmaken en de lijst daarna in Toernooiverloop afmaken. Je browser bewaart de vinkjes.</p>
+    <div class="preflight-items">${technicalChecks.map(([key,title,hint])=>`<label><input type="checkbox" data-technical-check="${key}" ${values[key]?'checked':''}><span><b>${title}</b><small>${hint}</small></span></label>`).join('')}</div>
+  </section>`;
+}
+function saveTechnicalCheck(key,checked){
+  if(!adminHelpAvailable()||!technicalChecks.some(([id])=>id===key))return;
+  const values={...checklistState(),[key]:checked};
+  if(app.wizard)app.wizard.technicalChecklist=values;
+  else if(app.state)safeSet(checklistKey(app.state.id),JSON.stringify(values));
+  const count=$('[data-checklist-count]');
+  if(count)count.textContent=checklistCount(values);
+}
+
+function newWizard(){app.wizard={step:0,seed:Date.now()+Math.random(),name:'Kerst Vedettencup 2026',isTest:false,count:8,mode:'pairs',pairText:'',personText:'',fixedText:'',layoutText:'',settings:{...E.defaultSettings(),qualificationTie:{R2:'playoff',QF:'playoff'},playoffTable:'admin'},pairs:[],persons:[],importLayout:null,technicalChecklist:{},error:null};render();}
 function wizardHTML(){const w=app.wizard,names=['Toernooi','Koppels','Spelregels','Tafels & indeling','Controleren'];let body='';if(w.step===0)body=`<div class="form-grid"><label>Toernooinaam<input id="w-name" value="${esc(w.name)}" required maxlength="100"></label><label>Fysieke tafels<input id="w-tables" type="number" min="8" max="10" value="${w.count}" required></label>${field('Datum','date',w.settings.date,'date')}${field('Aanwezig vanaf','arrivalTime',w.settings.arrivalTime,'time')}${field('Starttijd','startTime',w.settings.startTime,'time')}<label class="check"><input type="checkbox" id="w-test" ${w.isTest?'checked':''}> Dit is een testtoernooi</label></div><div class="notice" style="margin-top:20px">Startprofiel: 32 koppels, acht tafels, iedereen naar de tussenronde en acht poulewinnaars naar de kwartfinale. Je kunt de instellingen in deze wizard aanpassen.</div>`;
 if(w.step===1)body=`<label>Hoe voeg je de deelnemers toe?<select id="w-input-mode">${opt([['pairs','Koppels zijn al samengesteld'],['persons','Losse spelers A/B loten, met vaste koppels'],['layout','Bestaande poule- en tafelindeling importeren']],w.mode)}</select></label>${w.mode==='pairs'?`<label style="margin-top:18px">Koppels, één per regel<textarea id="w-pairs" rows="12" placeholder="Daan de Vries;Sofie Jansen&#10;Mila Smit;Jesse Bakker">${esc(w.pairText)}</textarea><small>Speler 1;Speler 2, of een volledige koppelnaam per regel. De volgorde wordt bewaard.</small></label>`:w.mode==='persons'?`<div class="form-grid" style="margin-top:18px"><label>Spelers, naam;A of naam;B<textarea id="w-persons" rows="12" placeholder="Daan de Vries;A&#10;Sofie Jansen;B">${esc(w.personText)}</textarea><small>Iedere speler komt precies één keer voor. Voor de overige loting zijn evenveel A- als B-spelers nodig.</small></label><label>Vaste koppels, optioneel<textarea id="w-fixed" rows="12" placeholder="Daan de Vries;Sofie Jansen">${esc(w.fixedText)}</textarea><small>Gebruik exact dezelfde namen als in de spelerslijst. Deze koppels worden vóór de loting vastgezet.</small></label></div>`:`<label style="margin-top:18px">Indeling: koppel;poule;tafel<textarea id="w-layout" rows="12" placeholder="koppel;poule;tafel&#10;Daan & Sofie;Poule 1;1&#10;Mila & Jesse;Poule 1;1">${esc(w.layoutText)}</textarea><small>Verplichte kolommen: koppel;poule;tafel. Eén regel per koppel. Gebruik één fysieke tafel per poule en alle ingeplande tafels.</small></label>`}<div class="tools" style="margin-top:13px">${btn('Indeling uit PDF','wizard-team-pdf','','secondary small')}${btn('Tekstbestand importeren','wizard-file','','secondary small')}${btn('Vul 32 fictieve koppels','wizard-demo','','outline small')}</div>`;
 if(w.step===2)body=rulesFields(w.settings);
@@ -5080,7 +5341,7 @@ if(w.step===3)body=tableFields(w.settings,w.count)+`
   ${selectField('Standaardvolgorde voor alle tafels','poolOrder',w.settings.poolOrder??'classic',orderOptions)}
   <p class="form-help">De keuze geldt in beide poulerondes voor poules van vier die één keer tegen elkaar spelen. Bij andere pouleformaten gebruikt de app het gewone programma.</p>`;
 if(w.step===4){let preview;try{preview=wizardState();}catch(e){w.error=errorText(e);}const p=preview?.proposal,valid=preview?E.validateProposal(preview,p):{ok:false,errors:[]};body=`<div class="grid three"><div class="panel metric"><span>Koppels</span><strong>${w.pairs.length}</strong></div><div class="panel metric"><span>Poules ronde 1</span><strong>${p?.pools?.length||'—'}</strong></div><div class="panel metric"><span>Wedstrijden ronde 1</span><strong>${p?.matches?.length||'—'}</strong></div></div><div class="rule"></div><h3>${esc(w.name)}</h3><p class="muted small" style="margin:8px 0 15px">${esc(w.settings.date)} · start ${esc(w.settings.startTime)} · ${w.settings.winPoints} punten voor winst · punten bij gecallde bankshot ${w.settings.bankPoints} punt(en)</p>${p?.pools?.length?`<div class="grid four">${p.pools.map(pool=>`<div class="panel"><h3>${esc(tableTitle(pool))}</h3><p class="small muted">${pool.pairIds.length} koppels</p><p class="small muted">${poolFormatText(p,pool)}</p>${E.supportsPoolOrder(p,pool)?`<p class="small muted">${orderLabel(E.poolOrder(p,pool))}</p>`:''}</div>`).join('')}</div>`:''}${!valid.ok?`<div class="notice warn" style="margin-top:15px">${valid.errors.map(esc).join('<br>')}</div>`:''}<div class="notice" style="margin-top:20px">Na aanmaken staat de eerste ronde als voorstel klaar. Je kunt de koppels en tafels dan controleren en aanpassen. Er begint nog geen wedstrijd.</div>`;}
-return `<div class="wizard"><div class="page-head"><div><div class="eyebrow">Nieuw toernooi · stap ${w.step+1} van 5</div><h1>${names[w.step]}</h1></div>${btn('Annuleren','cancel-wizard','','outline small')}</div><div class="stepper">${names.map((n,i)=>`<span class="${i<=w.step?'active':''}" title="${n}"></span>`).join('')}</div><form id="wizard-form" class="panel">${w.error?`<div class="notice bad" style="margin-bottom:20px">${esc(w.error)}</div>`:''}${body}<div class="wizard-footer"><div>${w.step?btn('Vorige','wizard-prev','','secondary'):''}</div><span class="step-label">${w.step+1} / 5</span>${btn(w.step===4?'Toernooi aanmaken':'Volgende',w.step===4?'wizard-create':'wizard-next','','')}</div></form></div>`;
+return `<div class="wizard"><div class="page-head"><div><div class="eyebrow">Nieuw toernooi · stap ${w.step+1} van 5</div><h1>${names[w.step]}</h1></div>${btn('Annuleren','cancel-wizard','','outline small')}</div><div class="stepper">${names.map((n,i)=>`<span class="${i<=w.step?'active':''}" title="${n}"></span>`).join('')}</div><form id="wizard-form" class="panel">${w.error?`<div class="notice bad" style="margin-bottom:20px">${esc(w.error)}</div>`:''}${body}${w.step===4?technicalChecklist():''}<div class="wizard-footer"><div>${w.step?btn('Vorige','wizard-prev','','secondary'):''}</div><span class="step-label">${w.step+1} / 5</span>${btn(w.step===4?'Toernooi aanmaken':'Volgende',w.step===4?'wizard-create':'wizard-next','','')}</div></form></div>`;
 }
 function parseRows(text){const lines=[];let row=[],cell='',quoted=false;const s=String(text).replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===';'&&!quoted){row.push(cell.trim());cell='';}else if(c==='\n'&&!quoted){row.push(cell.trim());if(row.some(Boolean))lines.push(row);row=[];cell='';}else cell+=c;}if(quoted)throw new Error('Een aanhalingsteken in de import is niet afgesloten.');row.push(cell.trim());if(row.some(Boolean))lines.push(row);return lines;}
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const buf=new Uint32Array(1);crypto.getRandomValues(buf);const j=Math.floor((buf[0]/4294967296)*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -5183,7 +5444,9 @@ case'decide':await decide();break;
 case'compare':await compareScores(d.alert,d.operation);break;
 case'save-comparison':await resolveScore();break;
 case'close-modal':closeModal();break;
-case'faq':showModal('FAQ · '+E.VERSION,`<div class="stack"><h3>Nieuw in v3.12 · 19 december</h3>
+case'faq':showModal('FAQ · '+E.VERSION,`<div class="stack"><h3>Nieuw in v3.13 · 19 december</h3>
+<p>Klik in Beheer op Hulpmodus. Een rood bolletje opent uitleg bij de knop. In stap Controleren van Nieuw toernooi staat de technische checklist. Na het aanmaken vind je die vóór de eerste wedstrijd in Toernooiverloop.</p>
+<h3>Nieuw in v3.12 · 19 december</h3>
 <p>Wedstrijdnummers zoals 10 passen ook op smalle schermen op één regel. Open je een tafelscherm vanuit Beheer, vink dan Winnaarspopup uit om na het opslaan meteen de volgende partij te zien. Je browser onthoudt deze keuze. Gekoppelde tablets blijven de winnaar tonen.</p>
 <h3>Nieuw in v3.11 · 19 december</h3>
 <p>Kies in stap Tafels &amp; indeling van de wizard bij Programma en wachttijd één standaardvolgorde voor de pouletafels. Het werkt voor poules van vier die eenmaal tegen elkaar spelen. In Toernooiverloop kun je per tafel afwijken zolang de poule niet is gestart.</p>
@@ -5314,9 +5577,11 @@ case'wizard-demo':{const demo=E.demoTournament();app.wizard.mode='pairs';app.wiz
 case'wizard-team-pdf':await wizardTeamPdf();break;
 case'import-team-pdf':await updateFromTeamPdf();break;
 case'wizard-file':{const file=await chooseFile('.txt,.csv,text/plain,text/csv'),text=await readFile(file);if(text===null)break;const w=app.wizard;if(w.mode==='pairs')w.pairText=text;else if(w.mode==='persons')w.personText=text;else w.layoutText=text;render();break;}
-case'wizard-create':{const t=wizardState(),valid=E.validateProposal(t,t.proposal);if(!valid.ok)throw new Error(valid.errors.join(' '));const created=await app.store.create(t);app.wizard=null;app.page='rounds';await loadTournament(created.id);toast('Toernooi aangemaakt. De eerste ronde staat als voorstel klaar.');break;}
+case'wizard-create':{const checklist=checklistState(),t=wizardState(),valid=E.validateProposal(t,t.proposal);if(!valid.ok)throw new Error(valid.errors.join(' '));const created=await app.store.create(t);safeSet(checklistKey(created.id),JSON.stringify(checklist));app.wizard=null;app.page='rounds';await loadTournament(created.id);toast('Toernooi aangemaakt. De eerste ronde staat als voorstel klaar.');break;}
 case'connection':connectionModal();break;
 case'save-connection':{const mode=$('#connection-mode').value;let config=app.config;if(mode==='cloud'){config=JSON.parse($('#connection-config').value);if(/private_key|service_account/i.test(JSON.stringify(config)))throw new Error('Gebruik alleen de openbare Firebase-webconfiguratie, geen privésleutel.');}safeSet('vc.connection',mode);safeSet('vc.config',JSON.stringify(config));app.config=config;app.connection=mode;closeModal();await restartStore('admin');render();if(mode==='cloud'&&app.store.role!=='admin')loginModal();break;}
+case'help-mode':toggleHelp(button);break;
+case'technical-checklist':if(adminHelpAvailable())showModal('Voor de eerste wedstrijd',technicalChecklist());break;
 case'login':loginModal();break;
 case'do-login':{const f=$('#login-form');if(!f.checkValidity()){f.reportValidity();break;}await app.store.login($('#login-email').value.trim(),$('#login-password').value);closeModal();app.mode='admin';await refreshList();toast('Aangemeld als wedstrijdleiding.');break;}
 case'logout':await app.store.logout();closeModal();app.state=null;await refreshList();toast('Uitgelogd.');break;
@@ -5347,6 +5612,7 @@ document.addEventListener('input',e=>{
   const el=$('#match-list');if(el)el.innerHTML=renderResults(selectedStage());
 });
 document.addEventListener('change',async e=>{const el=e.target;try{
+if(el.dataset.technicalCheck){saveTechnicalCheck(el.dataset.technicalCheck,el.checked);return;}
 if(el.id==='admin-winner-popup'&&adminTable()){
   app.adminWinnerPopup=el.checked;
   safeSet(adminPopupKey,el.checked?'on':'off');
