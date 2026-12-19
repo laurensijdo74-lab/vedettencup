@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102b26">
-<meta name="vedetten-build" content="2026.12.19-vedetten.3.14">
+<meta name="vedetten-build" content="2026.12.19-vedetten.3.15">
 <title>Vedettencup · Toernooibeheer</title>
 <style>:root{color-scheme:dark;--bg:#091714;--panel:#132923;--panel2:#1a342d;--ink:#f3f6f0;--muted:#aec3b9;--line:#355047;--brand:#70e1ac;--brand-ink:#08271c;--gold:#ffda8b;--blue:#6ecbff;--bad:#ff9e9a;--warn:#ffdc91;--radius:15px;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;letter-spacing:-.025em}h2{font-size:1.25rem;line-height:1.25}h3{font-size:1rem}p+p{margin-top:.65em}a{color:var(--blue)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}input,select,textarea{border:1px solid #536c61;background:#0d211a;border-radius:8px;padding:10px 12px;width:100%;min-width:0}input[type=checkbox],input[type=radio]{width:21px;height:21px;accent-color:var(--brand);flex:0 0 auto}textarea{min-height:145px;resize:vertical;font-size:.92rem}label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:650}label.check{flex-direction:row;align-items:center;padding:10px 0;gap:10px}label small{font-weight:400;color:var(--muted)}button,.btn{touch-action:manipulation}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--brand);color:var(--brand-ink);padding:10px 17px;border-radius:9px;border:1px solid var(--brand);font-weight:750;text-decoration:none;line-height:1.2}.btn:hover:not(:disabled){filter:brightness(1.1)}.btn.secondary{background:#1c382f;border-color:#51685f;color:var(--ink)}.btn.outline{background:transparent;border-color:var(--line);color:var(--ink)}.btn.danger{background:#431f20;border-color:#9c4a4b;color:#ffc3c0}.btn.gold{background:var(--gold);color:#32240b;border-color:var(--gold)}.btn.small{min-height:40px;padding:7px 12px;font-size:.87rem}.btn.wide{width:100%}.btn.icon{padding:9px;min-width:44px}button:hover .underline{text-decoration:underline}.skip{position:absolute;left:8px;top:-99px;background:white;color:black;padding:10px;z-index:100}.skip:focus{top:8px}
@@ -998,7 +998,7 @@ body.winter .wc-bank span{line-height:1.16}
   else root.VCEngine = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '2026.12.19-vedetten.3.14';
+  const VERSION = '2026.12.19-vedetten.3.15';
   const IDS = ['R1', 'R2', 'QF', 'SF', 'F'];
   const NAMES = { R1: '1e ronde', R2: 'Tussenronde', QF: 'Kwartfinale', SF: 'Halve finale', F: 'Finale' };
   const TABLE_COMMANDS = new Set(['MATCH_BANK', 'MATCH_RESULT', 'CLEAR_RESULT', 'PRIORITIZE_MATCH', 'PAUSE','START_POOL']);
@@ -1198,12 +1198,17 @@ body.winter .wc-bank span{line-height:1.16}
   function rollingEnabled(s){
     return s.activeStageId==='R1'&&s.settings.secondRound&&['auto','review'].includes(s.settings.rollingMode);
   }
-  function rollingFreeTables(s,round){
-    return round.rules.stageTables.R2.filter(id=>!round.pools.some(p=>p.tableId===id)).filter(id=>{
-      const table=s.tables.find(t=>t.id===id);
-      return table&&tableSlot(s,table).available&&
-        !s.stages.some(st=>st.alerts?.some(a=>a.tableId===id));
-    });
+  function rollingTableAvailable(s,round,id){
+    const table=s.tables.find(t=>t.id===id);
+    return round.rules.stageTables.R2.includes(id)&&!round.pools.some(p=>p.tableId===id)&&
+      !!table&&tableSlot(s,table).available&&!s.stages.some(st=>st.alerts?.some(a=>a.tableId===id));
+  }
+  function rollingFreeTables(s,round,poolId=null){
+    return round.rules.stageTables.R2.filter(id=>rollingTableAvailable(s,round,id)&&
+      !round.rolling.queue.some(p=>p.id!==poolId&&p.tableId===id));
+  }
+  function rollingAssignTargets(s,round){
+    return round.rules.stageTables.R2.filter(id=>rollingTableAvailable(s,round,id));
   }
   function confirmedPlacement(s,sourceId) {
     const st=getStage(s);
@@ -1692,7 +1697,7 @@ body.winter .wc-bank span{line-height:1.16}
     return true;
   }
   function activateRollingPool(s,round,pool,tableId,stamp){
-    assert(round.rolling.queue.some(p=>p.id===pool.id)&&rollingFreeTables(s,round).includes(tableId),
+    assert(round.rolling.queue.some(p=>p.id===pool.id)&&rollingFreeTables(s,round,pool.id).includes(tableId),
       'ROLLING_TABLE','De poule of vrije tafel is gewijzigd. Controleer het overzicht opnieuw.');
     const ready={...pool,tableId,openedAt:stamp};
     round.rolling.queue=round.rolling.queue.filter(p=>p.id!==pool.id);
@@ -1701,7 +1706,7 @@ body.winter .wc-bank span{line-height:1.16}
     round.matches.push(...buildPoolMatches({...round,pools:[ready]}));
     round.status='active';
     s.log=[...s.log,{id:'start-'+round.matchPrefix+'-'+pool.id,type:'ROLLING_POOL_STARTED',at:stamp,
-      actor:s.settings.rollingMode==='auto'?'system':'admin',poolId:ready.id,tableId,reason:ready.name}].slice(-500);
+      actor:'admin',poolId:ready.id,tableId,reason:ready.name}].slice(-500);
   }
   function maintainRollingRound(s,first,seed,stamp){
     let round=overlappingRound(s);
@@ -1717,9 +1722,11 @@ body.winter .wc-bank span{line-height:1.16}
     }
     if(s.settings.rollingMode==='auto'){
       for(const tableId of rollingFreeTables(s,round)){
-        const pool=round.rolling.queue[0];
+        const pool=round.rolling.queue.find(p=>!p.tableId);
         if(!pool)break;
-        activateRollingPool(s,round,pool,tableId,stamp);
+        // An assignment is a proposal only. Until release, no R2 fixtures
+        // exist on that table and its tablet continues to show the R1 result.
+        pool.tableId=tableId;
       }
     }
     if(!qualificationIssues(s,first.id).length&&round.rolling.sources.length===first.pools.length&&!round.rolling.queue.length){
@@ -2014,7 +2021,7 @@ body.winter .wc-bank span{line-height:1.16}
     // A previous server must reject a new format instead of silently scheduling one frame.
     const type=action.type==='FORMAT_PLAYOFF'?(p.resolutionId?'PLAN_PLAYOFF':'CREATE_TIEBREAK'):
       ['SET_QUALIFICATION_RULES','SET_ROLLING_ROUND'].includes(action.type)?'SET_SETTINGS':
-      ['START_MIXED_POOL_ROUND','START_DEFAULT_POOL_ORDER','START_ROLLING_CUP'].includes(action.type)?'START_STAGE':action.type;
+      ['START_MIXED_POOL_ROUND','START_DEFAULT_POOL_ORDER','START_ROLLING_CUP','START_HELD_ROLLING_CUP'].includes(action.type)?'START_STAGE':action.type;
     let auditBefore=null,auditAfter=null,decisionFormat=null,decisionOrder=null;
     if(actor.role==='table') {
       const table=s.tables.find(t=>t.id===String(actor.tableId));
@@ -2132,15 +2139,26 @@ body.winter .wc-bank span{line-height:1.16}
         s.proposal.matches=buildPoolMatches(s.proposal);
       } else s.proposal.matches=s.proposal.matches.map((m,i)=>blankMatch(s.proposal.id,null,'ko',m.tableId,i+1,m.a,m.b));
       invalidateProposal(s);
-    } else if(type==='SWAP_ROLLING_PAIRS'||type==='START_ROLLING_POOL'){
+    } else if(['SWAP_ROLLING_PAIRS','ASSIGN_ROLLING_TABLE','RELEASE_ROLLING_POOL','START_ROLLING_POOL'].includes(type)){
       const round=overlappingRound(s);
       assert(round&&s.revision===p.expectedRevision&&p.tournamentId===s.id,'CONFLICT','De tussenronde is gewijzigd. Controleer de indeling opnieuw.');
       const pool=round.rolling.queue.find(q=>q.id===p.poolId);
-      if(type==='START_ROLLING_POOL'){
+      if(type==='ASSIGN_ROLLING_TABLE'){
+        assert(pool&&rollingTableAvailable(s,round,p.tableId),'ROLLING_TABLE','Kies een vrije tafel voor de nieuwe indeling.');
+        const other=round.rolling.queue.find(q=>q!==pool&&q.tableId===p.tableId);
+        if(other){
+          if(pool.tableId)other.tableId=pool.tableId;
+          else delete other.tableId;
+        }
+        pool.tableId=p.tableId;
+        p.reason=pool.name+' klaargezet op tafel '+p.tableId;
+      }else if(type==='RELEASE_ROLLING_POOL'||type==='START_ROLLING_POOL'){
         assert(pool,'ROLLING','Deze poule staat niet meer klaar.');
-        activateRollingPool(s,round,pool,p.tableId,stamp);
+        const tableId=type==='RELEASE_ROLLING_POOL'?(pool.tableId||p.tableId):p.tableId;
+        assert(!pool.tableId||!p.tableId||pool.tableId===p.tableId,'ROLLING_TABLE','De tafelaanwijzing is gewijzigd. Open de poule opnieuw.');
+        activateRollingPool(s,round,pool,tableId,stamp);
         tryAutomaticProposal(s,action.id,stamp);
-        p.reason=pool.name+' op tafel '+p.tableId;
+        p.tableId=tableId;p.reason=pool.name+' vrijgegeven op tafel '+tableId;
       }else{
         const from=round.rolling.queue.find(q=>q.pairIds.includes(p.firstPairId));
         const to=round.rolling.queue.find(q=>q.pairIds.includes(p.secondPairId));
@@ -2331,7 +2349,7 @@ body.winter .wc-bank span{line-height:1.16}
     const s=createTournament({name:'TEST · Vedettencup 32 koppels',isTest:true,pairs:names,settings:{drawMethod:'ordered'}});
     return dispatch(s,{id:uid('demo-proposal'),type:'PROPOSE_STAGE',payload:{seed:'vedetten32-demo'}},{role:'admin'});
   }
-  return {VERSION,overlappingRound,rollingEnabled,rollingFreeTables,tableStage,poolOrder,supportsPoolOrder,reserveAddPools,canImportTeamLayout,poolMeetings,qualificationMode,PLAYOFF_FORMATS,playoffDefaults,matchBestOf,frameTarget,confirmedPlacement,tableForecasts,matchOverview,poolStatus,layoutKey,tableTargets,submit,tableSlot,playOffs,playoffRows,defaultSettings,createTournament,demoTournament,dispatch,standings,tableView,qualificationIssues,validateProposal,validateState,validateSettings,nextStageId,sourceFingerprint,roundRobin};
+  return {VERSION,overlappingRound,rollingEnabled,rollingFreeTables,rollingAssignTargets,tableStage,poolOrder,supportsPoolOrder,reserveAddPools,canImportTeamLayout,poolMeetings,qualificationMode,PLAYOFF_FORMATS,playoffDefaults,matchBestOf,frameTarget,confirmedPlacement,tableForecasts,matchOverview,poolStatus,layoutKey,tableTargets,submit,tableSlot,playOffs,playoffRows,defaultSettings,createTournament,demoTournament,dispatch,standings,tableView,qualificationIssues,validateProposal,validateState,validateSettings,nextStageId,sourceFingerprint,roundRobin};
 });
 </script>
 <script>/*
@@ -4182,7 +4200,8 @@ const explanations={
   'import-team-pdf':'Lees koppels, poules en fysieke tafelnummers uit de Vedettencup-PDF. Controleer het voorstel voordat je toepast. Dit kan vóór de eerste uitslag.',
   'export-pairs':'Download de lijst met koppels als tekstbestand, één koppel per regel.',
   'rolling-swap':'Wissel twee definitief geplaatste koppels tussen klaarstaande poules van hetzelfde niveau. Kijk of de koppels in de eerste ronde al tegen dezelfde spelers speelden.',
-  'rolling-start':'Kies een vrije tafel en start deze klaargezette poule in de tussenronde.',
+  'rolling-start':'Geef deze tussenrondepoule vrij. Het nieuwe programma verschijnt daarna op de gekozen tablet.',
+  'rolling-assign':'Wijzig de geplande tafel zonder de nieuwe poule vrij te geven.',
   'flow-rules':'Bekijk hoe koppels doorgaan en welke puntentelling en regels gelden bij een gelijke stand.',
   'flow-history':'Bekijk de standen per ronde, inclusief eerder gespeelde rondes.',
   'flow-options':'Open de tafelbediening voor pauzeren, centrale invoer en vrijgeven. Kies in het venster de juiste tafel.',
@@ -5109,7 +5128,7 @@ function reserveAddPreview(){
 async function confirmLayout(){
   const {type,payload}=confirmation,params={...payload};
   if(type==='MOVE_POOL')params.to=$('#move-to').value;
-  if(type==='START_ROLLING_POOL')params.tableId=$('#rolling-table').value;
+  if(['RELEASE_ROLLING_POOL','ASSIGN_ROLLING_TABLE'].includes(type)&&$('#rolling-table'))params.tableId=$('#rolling-table').value;
   if(type==='SWAP_ROLLING_PAIRS'){
     params.firstPairId=$('#rolling-first').value;
     params.secondPairId=$('#rolling-second').value;
@@ -5135,7 +5154,7 @@ async function confirmLayout(){
   }
   closeModal();confirmation=null;
   if(['IMPORT_TEAM_LAYOUT','ADD_RESERVE_TO_POOL'].includes(type)){app.page='rounds';app.flowView=stage()?'live':'draft';choosing=null;resetResults();render();}
-  toast(({START_ROLLING_POOL:'Tussenrondepoule gestart.',SWAP_ROLLING_PAIRS:'Indeling van de tussenronde aangepast.',ADD_RESERVE_TO_POOL:'Reservekoppel toegevoegd aan de poule.',IMPORT_TEAM_LAYOUT:'PDF-indeling toegepast.',SWAP_PAIRS:'Koppels gewisseld.',MOVE_POOL:'Tafelindeling bijgewerkt.',REPLACE_PAIR:'Koppel vervangen.',SET_RESERVES:'Koppel op de reservelijst gezet.',START_POOL:'Poule gestart.'})[type]);
+  toast(({RELEASE_ROLLING_POOL:'Tussenrondepoule vrijgegeven.',ASSIGN_ROLLING_TABLE:'Tafelaanwijzing opgeslagen.',SWAP_ROLLING_PAIRS:'Indeling van de tussenronde aangepast.',ADD_RESERVE_TO_POOL:'Reservekoppel toegevoegd aan de poule.',IMPORT_TEAM_LAYOUT:'PDF-indeling toegepast.',SWAP_PAIRS:'Koppels gewisseld.',MOVE_POOL:'Tafelindeling bijgewerkt.',REPLACE_PAIR:'Koppel vervangen.',SET_RESERVES:'Koppel op de reservelijst gezet.',START_POOL:'Poule gestart.'})[type]);
 }
 
 function showOrder(scope){
@@ -5281,26 +5300,46 @@ function rollingBoard(){
   const early=E.overlappingRound(t);
   if(!early){
     if(stage().status==='completed'&&!openIssues().length)return '<div class="notice warn">Met deze poulegroottes lukt gespreid indelen niet. Kies bij Instellingen voor Wacht tot de eerste ronde klaar is om het gebruikelijke tussenrondevoorstel te maken.</div>';
-    return '<div class="notice">Gespreid starten staat aan. Zodra vier definitieve poules samen voldoende koppels opleveren, deelt de app de eerste tussenrondepoules in.</div>';
+    return '<div class="notice">Gespreid indelen staat aan. Zodra vier definitieve poules samen voldoende koppels opleveren, zet de app tussenrondepoules klaar voor Beheer.</div>';
   }
-  const queue=early.rolling.queue,free=E.rollingFreeTables(t,early);
-  return `<section class="panel rolling-board"><header><div><h2>Tussenronde loopt per tafel</h2>
-    <p class="muted small">${early.pools.length} van 8 gestart · ${queue.length} klaar om in te plannen · ${free.length} beschikbare tafels voor deze ronde</p></div>
+  const queue=early.rolling.queue,targets=E.rollingAssignTargets(t,early);
+  return `<section class="panel rolling-board"><header><div><h2>Tussenronde per tafel vrijgeven</h2>
+    <p class="muted small">${early.pools.length} van 8 gestart · ${queue.length} wacht op vrijgave</p></div>
     ${queue.length>=2?btn('Koppels spreiden','rolling-swap','','secondary small'):''}</header>
-    ${queue.length?`<div class="grid auto">${queue.map(p=>`<div class="rolling-pool"><strong>${esc(p.name)}</strong>
+    ${queue.length?`<p class="small muted">De eindstand blijft op de tablet staan totdat je de nieuwe poule vrijgeeft.</p>
+    <div class="grid auto">${queue.map(p=>{
+      const free=E.rollingFreeTables(t,early,p.id);
+      const canRelease=p.tableId?free.includes(p.tableId):free.length>0;
+      const title=p.tableId?'Vrijgeven op tafel '+p.tableId:'Kies tafel en geef vrij';
+      return `<div class="rolling-pool"><strong>${esc(p.name)}${p.tableId?' · Tafel '+esc(p.tableId):''}</strong>
       <p class="small muted">${p.pairIds.map(id=>esc(name(id))).join(' · ')}</p>
-      ${free.length?btn('Kies tafel en start','rolling-start',`data-pool="${esc(p.id)}"`,'secondary small'):'<small>Wacht op een vrije tafel</small>'}</div>`).join('')}</div>`:
+      <div class="tools">${canRelease?btn(title,'rolling-start',`data-pool="${esc(p.id)}"`,'secondary small'):'<small>Wacht op een vrije tafel</small>'}
+      ${targets.some(id=>id!==p.tableId)?btn(p.tableId?'Tafel wijzigen':'Tafel klaarzetten','rolling-assign',`data-pool="${esc(p.id)}"`,'outline small'):''}</div></div>`;
+    }).join('')}</div>`:
       stage().status==='completed'&&!openIssues().length?'<div class="notice warn">De resterende beginpoules leveren te weinig koppels voor vier vervolg­poules. Controleer uitval en meldingen voordat je de tussenronde bewust terugzet.</div>':
       '<p class="small muted">De overige tafels spelen de eerste ronde uit. Play-offs om doorstroming uit de tussenronde worden ingepland zodra alle tussenrondepoules zijn gestart.</p>'}
     </section>`;
 }
 function rollingPoolDialog(poolId){
   const t=app.state,r=E.overlappingRound(t),pool=r?.rolling.queue.find(q=>q.id===poolId);
-  const free=r?E.rollingFreeTables(t,r):[];
-  if(!pool||!free.length)throw Error('Deze poule of vrije tafel is gewijzigd.');
-  pendingLayout('START_ROLLING_POOL',{tournamentId:t.id,expectedRevision:t.revision,poolId},'Tussenrondepoule starten',
+  const free=r?E.rollingFreeTables(t,r,poolId):[];
+  if(!pool||(pool.tableId?!free.includes(pool.tableId):!free.length))throw Error('Deze poule of vrije tafel is gewijzigd.');
+  pendingLayout('RELEASE_ROLLING_POOL',{tournamentId:t.id,expectedRevision:t.revision,poolId,tableId:pool.tableId},'Tussenrondepoule vrijgeven',
     `<p><b>${esc(pool.name)}</b> · ${pool.pairIds.map(id=>esc(name(id))).join(' · ')}</p>
-      <label>Vrije tafel<select id="rolling-table">${opt(free.map(id=>[id,'Tafel '+id]),free[0])}</select></label>`,'Start op deze tafel');
+      ${pool.tableId?`<p>Na vrijgave verschijnt het nieuwe programma direct op <b>Tafel ${esc(pool.tableId)}</b>.</p>`:
+        `<label>Vrije tafel<select id="rolling-table">${opt(free.map(id=>[id,'Tafel '+id]),free[0])}</select></label>`}`,'Poule vrijgeven');
+}
+function rollingAssignDialog(poolId){
+  const t=app.state,r=E.overlappingRound(t),pool=r?.rolling.queue.find(q=>q.id===poolId);
+  const targets=r?E.rollingAssignTargets(t,r).filter(id=>id!==pool?.tableId):[];
+  if(!pool||!targets.length)throw Error('Er is geen andere vrije tafel beschikbaar.');
+  const options=targets.map(id=>{
+    const other=r.rolling.queue.find(q=>q.tableId===id);
+    return [id,'Tafel '+id+(other?' · wissel met '+other.name:'')];
+  });
+  pendingLayout('ASSIGN_ROLLING_TABLE',{tournamentId:t.id,expectedRevision:t.revision,poolId},'Tafel voor tussenrondepoule',
+    `<p>Je wijzigt de tafelaanwijzing voor <b>${esc(pool.name)}</b>. Bij een wissel verhuist de andere poule naar de eerder gekozen tafel of gaat die terug naar de wachtlijst.</p>
+      <label>Nieuwe tafel<select id="rolling-table">${opt(options,options[0][0])}</select></label>`,'Tafel toepassen');
 }
 function rollingSwapDialog(){
   const t=app.state,r=E.overlappingRound(t),queue=r?.rolling.queue||[];
@@ -5481,7 +5520,7 @@ function tablesHTML(){
       </div></section>`).join('')}</div>`;
 }
 function logHTML(){
-const labels={ROLLING_POOL_STARTED:'Tussenrondepoule gestart',START_ROLLING_POOL:'Tussenrondepoule gestart vanuit Beheer',SWAP_ROLLING_PAIRS:'Tussenrondepoule aangepast',ADD_RESERVE_TO_POOL:'Reserve aan poule toegevoegd',IMPORT_TEAM_LAYOUT:'PDF-indeling toegepast',AUTO_PLAYOFF:'Play-off automatisch ingepland',SWAP_PAIRS:'Koppels gewisseld',MOVE_POOL:'Tafel gewijzigd',PROGRAM_ORDER:'Programma aangepast',SET_RESERVES:'Reservelijst gewijzigd',REPLACE_PAIR:'Koppel vervangen',SCORE_ALERT:'Dubbele uitslag gemeld',OFFLINE_DECISION:'Lokale invoer beoordeeld',DECIDE_SCORE:'Uitslag beoordeeld',START_POOL:'Poule gestart',PLAN_PLAYOFF:'Play-offplanning aangepast',PROPOSE_STAGE:'Rondevoorstel gemaakt',UPDATE_PROPOSAL:'Indeling aangepast',START_STAGE:'Ronde gestart',MATCH_BANK:'Gecallde bankshot gewijzigd',MATCH_RESULT:'Uitslag vastgelegd',CLEAR_RESULT:'Uitslag verwijderd',SET_SETTINGS:'Instellingen gewijzigd',SET_PARTICIPANTS:'Deelnemers gewijzigd',SET_TABLE:'Tafelinstelling gewijzigd',PAUSE:'Pauze gewijzigd',RESOLVE_TIE:'Gelijke stand beslist',CREATE_TIEBREAK:'Beslissingswedstrijd ingepland',WITHDRAW_PAIR:'Koppel afgemeld',RESET_FROM_STAGE:'Rondes teruggezet',PRESENTATION:'Kijken gewijzigd',PUBLISH:'Publicatie gewijzigd',PRIORITIZE_MATCH:'Voorrang ingesteld'};
+const labels={ASSIGN_ROLLING_TABLE:'Tafel voor tussenronde klaargezet',RELEASE_ROLLING_POOL:'Tussenrondepoule vrijgegeven',ROLLING_POOL_STARTED:'Tussenrondepoule gestart',START_ROLLING_POOL:'Tussenrondepoule gestart vanuit Beheer',SWAP_ROLLING_PAIRS:'Tussenrondepoule aangepast',ADD_RESERVE_TO_POOL:'Reserve aan poule toegevoegd',IMPORT_TEAM_LAYOUT:'PDF-indeling toegepast',AUTO_PLAYOFF:'Play-off automatisch ingepland',SWAP_PAIRS:'Koppels gewisseld',MOVE_POOL:'Tafel gewijzigd',PROGRAM_ORDER:'Programma aangepast',SET_RESERVES:'Reservelijst gewijzigd',REPLACE_PAIR:'Koppel vervangen',SCORE_ALERT:'Dubbele uitslag gemeld',OFFLINE_DECISION:'Lokale invoer beoordeeld',DECIDE_SCORE:'Uitslag beoordeeld',START_POOL:'Poule gestart',PLAN_PLAYOFF:'Play-offplanning aangepast',PROPOSE_STAGE:'Rondevoorstel gemaakt',UPDATE_PROPOSAL:'Indeling aangepast',START_STAGE:'Ronde gestart',MATCH_BANK:'Gecallde bankshot gewijzigd',MATCH_RESULT:'Uitslag vastgelegd',CLEAR_RESULT:'Uitslag verwijderd',SET_SETTINGS:'Instellingen gewijzigd',SET_PARTICIPANTS:'Deelnemers gewijzigd',SET_TABLE:'Tafelinstelling gewijzigd',PAUSE:'Pauze gewijzigd',RESOLVE_TIE:'Gelijke stand beslist',CREATE_TIEBREAK:'Beslissingswedstrijd ingepland',WITHDRAW_PAIR:'Koppel afgemeld',RESET_FROM_STAGE:'Rondes teruggezet',PRESENTATION:'Kijken gewijzigd',PUBLISH:'Publicatie gewijzigd',PRIORITIZE_MATCH:'Voorrang ingesteld'};
 const summary=r=>r?`${r.status==='completed'?name(r.winner)+' wint · '+r.framesA+'–'+r.framesB:'Nog geen uitslag'} · bank ${r.bankA||0}–${r.bankB||0}`:'';
 return `<section class="panel"><header><h2>Logboek</h2>${btn('Printen','print','','outline small')}</header>${[...(app.state.log||[])].reverse().map(l=>`<div class="log-item"><strong>${esc(l.message||labels[l.type]||l.type||'Wijziging')}</strong><small>${esc(time(l.at||l.timestamp||l.createdAt))} · ${esc((l.actor?.role||l.role||l.actor)==='table'?'Tafel '+(l.tableId||'?'):'Wedstrijdleiding')}${l.reason?' · '+esc(l.reason):''}</small>${l.tableId?`<span>Tafel ${esc(l.tableId)} · </span>`:''}${l.poolId?esc(l.poolId)+' · ':''}${l.choice?esc(({pause:'Pauze gestart',resume:'Hervat',manual:'Handmatig',draw:'Loting',current:'Huidige behouden',alternative:'Andere gebruikt',local:'Lokale gebruikt',undo:'Opnieuw spelen',later:'Gereserveerd',cancel:'Geannuleerd',playoff:'Direct spelen'})[l.choice]||l.choice):''}${l.playoffFormat?' · Best of '+esc(l.playoffFormat.bestOf)+(l.playoffFormat.legs===2?' · Heen en terug':''):''}${l.theme?esc(winterThemes[l.theme]):''}${l.orderedPairIds?esc(l.orderedPairIds.map(name).join(' · ')):''}${l.uid?`<small>Door ${esc(l.uid)}</small>`:''}${l.matchId?`<span class="tiny muted">${esc(l.matchId)}</span>`:''}${l.before?`<p class="small muted">Voor: ${esc(summary(l.before))}</p>`:''}${l.after?`<p class="small">Na: ${esc(summary(l.after))}</p>`:''}</div>`).join('')||'<p class="muted">Nog geen wijzigingen.</p>'}</section>`;
 }
@@ -5493,9 +5532,9 @@ const checkField=(label,key,value,help='')=>`<label class="check"><input type="c
 function rollingSettings(s){
   return `<div class="rule"></div><h3>Gespreid starten van de tussenronde</h3>
     ${selectField('Doorstromen zodra tafels vrijkomen','rollingMode',s.rollingMode??'off',[
-      ['off','Wacht tot de eerste ronde klaar is'],['auto','Automatisch indelen en starten'],
-      ['review','Automatisch indelen, eerst controleren']])}
-    <p class="form-help">De app vormt twee bovenste en twee overige poules uit vier definitief afgeronde poules. Ze spreidt koppels uit dezelfde beginpoule. Bij Eerst controleren kun je koppels wisselen tussen klaarstaande poules van hetzelfde niveau en zelf een vrije tafel kiezen. Deze optie gebruikt acht poules en geen extra plaatsen in de bovenste groep.</p>`;
+      ['off','Wacht tot de eerste ronde klaar is'],['auto','Automatisch indelen en tafels klaarzetten'],
+      ['review','Automatisch indelen, tafels zelf kiezen']])}
+    <p class="form-help">De app vormt twee bovenste en twee overige poules uit vier definitief afgeronde poules. Ze spreidt koppels uit dezelfde beginpoule. Beheer kan koppels wisselen tussen klaarstaande poules van hetzelfde niveau en tafels wijzigen. Elke poule wacht op vrijgave door Beheer. Deze optie gebruikt acht poules en geen extra plaatsen in de bovenste groep.</p>`;
 }
 function rulesFields(s){return `<div class="form-grid three">${field('Punten bij winst','winPoints',s.winPoints,'number','min="1" max="100" step="1" required')}${field('Punten bij gecallde bankshot','bankPoints',s.bankPoints,'number','min="0" max="100" step="1" required')}${selectField('Tussenronde','secondRound',s.secondRound,[['true','Iedereen naar de tussenronde'],['false','Na ronde 1 direct naar kwartfinale']])}</div><p class="form-help">Een gecallde bankshot telt als het koppel de stoot vooraf aankondigt en de bal pot. Per koppel telt maximaal één zo’n stoot per wedstrijd, ook bij verlies. In de knock-out beslissen de frames.</p><details class="rules-guide"><summary>Wie gaat door naar de volgende ronde?</summary>${routeGuide()}</details><div class="rule"></div><h3>Format en punten bij gecallde bankshot per ronde</h3><div class="table-scroll" style="margin-top:12px"><table><thead><tr><th>Ronde</th><th>Pouleformat</th><th>Frames</th><th>Punten bij gecallde bankshot</th></tr></thead><tbody>${Object.entries(STAGES).map(([id,n])=>`<tr><td>${n}</td><td>${id==='R1'||id==='R2'?`<select aria-label="Pouleformat ${n}" data-setting="legs.${id}">${opt([[1,'Eenmaal tegen elkaar'],[2,'Heen en terug']],s.legs[id])}</select>`:'Knock-out'}</td><td><select aria-label="Frames ${n}" data-setting="bestOf.${id}">${opt([[1,'Best of 1'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7'],[9,'Best of 9']],s.bestOf[id])}</select></td><td><label class="check"><input aria-label="Punten bij gecallde bankshot in ${n}" type="checkbox" data-setting="bankEnabled.${id}" ${s.bankEnabled[id]?'checked':''}> Aan</label></td></tr>`).join('')}</tbody></table></div><p class="form-help">In de 1e ronde speelt een poule met vijf of meer koppels altijd eenmaal tegen elkaar, ook als je Heen en terug kiest.</p>${rollingSettings(s)}${playoffSettings(s)}<div class="rule"></div><h3>Geavanceerde criteria en afmelden</h3><p class="form-help">Deze criteria gelden voor een doorgangsronde met de keuze Geavanceerde criteria. Een onopgeloste gelijke stand op de grens van doorstroming houdt het voorstel tegen.</p><div class="form-grid" style="margin-top:15px">${selectField('Gelijke punten eerst beoordelen op','tiePreset',(s.tieBreakers||[]).join(','),[['playoff','Direct beslissingswedstrijd'],['wins,playoff','Gewonnen wedstrijden → beslissingswedstrijd'],['headToHead,playoff','Onderling resultaat → beslissingswedstrijd'],['wins,headToHead,playoff','Gewonnen → onderling → beslissingswedstrijd'],['wins,headToHead,draw','Gewonnen → onderling → expliciete loting'],['draw','Direct expliciete loting'],['manual','Besluit wedstrijdleiding']])}${selectField('Onderling resultaat berekenen op','headToHead',s.headToHead,[['wins','Gewonnen onderlinge wedstrijden'],['points','Onderlinge punten, inclusief punten bij gecallde bankshot']])}${selectField('Eerdere uitslagen bij uitval','withdrawal',s.withdrawal,[['keep','Bewaren; resterende partijen zijn verlies'],['void','Eerdere partijen van uitvaller laten vervallen']])}${field('Extra plaatsen voor bovenste groep','extraPlaces',s.extraPlaces,'number','min="0" max="8" step="1"')}</div><div class="form-grid" style="margin-top:15px">${selectField('Extra plaatsen kiezen op','extraMethod',s.extraMethod,[['points','Punten (geen punten per wedstrijd)'],['random','Loting'],['manual','Handmatig toewijzen']])}<label>Extra plaatsen handmatig toewijzen<select multiple size="5" data-setting="extraPairIds">${(app.wizard?.pairs||app.state?.pairs||[]).map(p=>`<option value="${p.id}" ${(s.extraPairIds||[]).includes(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select><small>Kies het ingestelde aantal. Alleen een vastgestelde derde plaats kan worden toegewezen.</small></label></div><p class="form-help">Bij 32 koppels in acht startpoules spelen standaard 16 koppels in de bovenste groep en 16 in de overige poules. Wijzigingen worden op uitvoerbaarheid gecontroleerd voordat je start.</p>`;}
 function tableFields(s,count){return `<div class="notice"><strong>Eén poule per tafel, gedurende de hele ronde.</strong><p>De aantallen per poule volgen uit het aantal koppels en beschikbare tafels. De laatste pouleronde gebruikt acht tafels: de acht poulewinnaars gaan naar de kwartfinale. Bij 32 koppels op acht tafels zijn dat acht poules van vier.</p></div><div class="phase-table-inputs" style="margin-top:18px">${Object.entries(STAGES).map(([id,n])=>`<label>${n}<input data-setting="stageTables.${id}" value="${esc((s.stageTables[id]||[]).join(', '))}" placeholder="1, 2, 3"><small>Tafelnummers, gescheiden door komma’s</small></label>`).join('')}</div><div class="form-grid" style="margin-top:20px">${selectField('Koppels in de eerste ronde indelen','drawMethod',s.drawMethod,[['random','Loting door de app'],['ordered','In de volgorde van de deelnemerslijst'],['manual','Handmatig vanuit een bewerkbaar voorstel']])}${selectField('Poules aan tafels koppelen','tableMethod',s.tableMethod,[['ordered','Tafels op volgorde'],['random','Tafels loten'],['manual','Handmatig aanpassen in het voorstel']])}${selectField('Tussenronde indelen','secondRoundMethod',s.secondRoundMethod,[['spread','Spreiden over herkomstpoules'],['random','Loten binnen bovenste / overige groep'],['manual','Handmatig aanpassen in het voorstel']])}${selectField('Knock-outtegenstanders','knockoutMethod',s.knockoutMethod,[['random','Loting'],['seeded','Vast schema op poulevolgorde: 1–8, 2–7, 3–6, 4–5'],['manual','Handmatig aanpassen in het voorstel']])}</div>${checkField('Eerdere pouletegenstanders zo veel mogelijk spreiden','avoidRematches',s.avoidRematches)}${checkField('Automatisch een voorstel maken zodra de ronde klaar is','autoPropose',s.autoPropose,'De wedstrijdleiding moet de volgende ronde altijd zelf starten.')}<p class="form-help">Beschikbare fysieke tafels: ${count}. Een tafel gaat nooit automatisch terug naar de verhuur.</p>`;}
@@ -5622,6 +5661,7 @@ case'admin-start':{
 }
 case'order-dialog':showOrder(d.scope);break;
 case'rolling-start':rollingPoolDialog(d.pool);break;
+case'rolling-assign':rollingAssignDialog(d.pool);break;
 case'rolling-swap':rollingSwapDialog();break;
 case'save-order':await saveOrder();break;
 case'edit-reserves':editReserves();break;
@@ -5652,7 +5692,9 @@ case'decide':await decide();break;
 case'compare':await compareScores(d.alert,d.operation);break;
 case'save-comparison':await resolveScore();break;
 case'close-modal':closeModal();break;
-case'faq':showModal('FAQ · '+E.VERSION,`<div class="stack"><h3>Nieuw in v3.14 · 19 december</h3>
+case'faq':showModal('FAQ · '+E.VERSION,`<div class="stack"><h3>Nieuw in v3.15 · 19 december</h3>
+<p>Bij gespreid starten worden vervolg­poules klaargezet. In Toernooiverloop kun je koppels of tafels wijzigen en elke poule apart vrijgeven. De tablet houdt de vorige eindstand in beeld tot de vrijgave.</p>
+<h3>Nieuw in v3.14 · 19 december</h3>
 <p>Kies in de wizard of bij Punten en doorstroming of de tussenronde gespreid kan beginnen. Per vier definitieve beginpoules spreidt de app de koppels over vier vervolg­poules. Bij Eerst controleren kan de wedstrijdleiding vóór de start koppels wisselen en zelf de tafel kiezen.</p>
 <h3>Nieuw in v3.13 · 19 december</h3>
 <p>Klik in Beheer op Hulpmodus. Een rood bolletje opent uitleg bij de knop. In stap Controleren van Nieuw toernooi staat de technische checklist. Na het aanmaken vind je die vóór de eerste wedstrijd in Toernooiverloop.</p>
@@ -5737,11 +5779,11 @@ case'print':window.print();break;
 case'propose':if(app.state.proposal&&!window.confirm('Een nieuw voorstel vervangt de handmatige wijzigingen in het huidige voorstel. Doorgaan?'))break;await dispatch('PROPOSE_STAGE',{seed:Date.now()});app.flowView='draft';choosing=null;render();toast('Voorstel gemaakt. Controleer de indeling vóór het starten.');break;
 case'start-stage':{if(app.status.pending)throw Error('Controleer eerst de lokale wijzigingen.');const p=app.state.proposal;if(!p)throw new Error('Er staat geen voorstel klaar.');const valid=E.validateProposal(app.state,p);if(!valid.ok)throw new Error(valid.errors.join(' '));const useDefaultOrder=p.rules.poolOrder==='balanced'&&p.pools.some(q=>!q.orderMode&&E.supportsPoolOrder(p,q));
 const rolling=p.id==='R1'&&p.rules.secondRound&&['auto','review'].includes(p.rules.rollingMode);
-const type=rolling?'START_ROLLING_CUP':useDefaultOrder?'START_DEFAULT_POOL_ORDER':mixedStart(p)?'START_MIXED_POOL_ROUND':'START_STAGE';
+const type=rolling?'START_HELD_ROLLING_CUP':useDefaultOrder?'START_DEFAULT_POOL_ORDER':mixedStart(p)?'START_MIXED_POOL_ROUND':'START_STAGE';
 try{await dispatch(type,{proposalId:p.proposalId,sourceFingerprint:p.sourceFingerprint,key:E.layoutKey(app.state,p)});}
 catch(e){
   if(type!=='START_STAGE'&&(e?.details?.code==='ACTION_UNKNOWN'||e?.code==='ACTION_UNKNOWN'||/onbekende handeling/i.test(e?.message||''))) {
-    throw new Error('Werk de Firebase Functions bij naar '+(rolling?'v3.14':useDefaultOrder?'v3.11':'v3.8')+' om deze ronde te starten.');
+    throw new Error('Werk de Firebase Functions bij naar '+(rolling?'v3.15':useDefaultOrder?'v3.11':'v3.8')+' om deze ronde te starten.');
   }
   throw e;
 }app.page='rounds';app.flowView='live';choosing=null;app.filterStage=null;resetResults();render();toast('Ronde gestart. De tafels krijgen hun eigen wedstrijden.');break;}
