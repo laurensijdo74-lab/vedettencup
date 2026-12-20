@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102b26">
-<meta name="vedetten-build" content="2026.12.19-vedetten.3.17">
+<meta name="vedetten-build" content="2026.12.20-vedetten.3.18">
 <title>Vedettencup · Kijken</title>
 <style>:root{color-scheme:dark;--bg:#091714;--panel:#132923;--panel2:#1a342d;--ink:#f3f6f0;--muted:#aec3b9;--line:#355047;--brand:#70e1ac;--brand-ink:#08271c;--gold:#ffda8b;--blue:#6ecbff;--bad:#ff9e9a;--warn:#ffdc91;--radius:15px;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;letter-spacing:-.025em}h2{font-size:1.25rem;line-height:1.25}h3{font-size:1rem}p+p{margin-top:.65em}a{color:var(--blue)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}input,select,textarea{border:1px solid #536c61;background:#0d211a;border-radius:8px;padding:10px 12px;width:100%;min-width:0}input[type=checkbox],input[type=radio]{width:21px;height:21px;accent-color:var(--brand);flex:0 0 auto}textarea{min-height:145px;resize:vertical;font-size:.92rem}label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:650}label.check{flex-direction:row;align-items:center;padding:10px 0;gap:10px}label small{font-weight:400;color:var(--muted)}button,.btn{touch-action:manipulation}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--brand);color:var(--brand-ink);padding:10px 17px;border-radius:9px;border:1px solid var(--brand);font-weight:750;text-decoration:none;line-height:1.2}.btn:hover:not(:disabled){filter:brightness(1.1)}.btn.secondary{background:#1c382f;border-color:#51685f;color:var(--ink)}.btn.outline{background:transparent;border-color:var(--line);color:var(--ink)}.btn.danger{background:#431f20;border-color:#9c4a4b;color:#ffc3c0}.btn.gold{background:var(--gold);color:#32240b;border-color:var(--gold)}.btn.small{min-height:40px;padding:7px 12px;font-size:.87rem}.btn.wide{width:100%}.btn.icon{padding:9px;min-width:44px}button:hover .underline{text-decoration:underline}.skip{position:absolute;left:8px;top:-99px;background:white;color:black;padding:10px;z-index:100}.skip:focus{top:8px}
@@ -150,6 +150,18 @@ body.winter:before{content:"";position:fixed;inset:0;z-index:-1;background:linea
  .wc-foot{gap:4px}.rankings p{padding:7px}.wc-name>span{font-size:.74rem}
 }
 @media(max-width:390px){.wc-id span{display:none}.wc-id{padding:6px}.slots{grid-template-columns:1fr}}
+
+.table-fullscreen .wc-wrap {
+  padding-top: calc(60px + env(safe-area-inset-top, 0px));
+}
+.table-fullscreen .wc-fullscreen {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  z-index: 20;
+  min-width: 44px;
+  min-height: 44px;
+}
 
 /* Pool planning and reserve list */
 .board-actions,.pool-place,.pool-meta,.switch-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -1002,7 +1014,7 @@ body.winter .wc-bank span{line-height:1.16}
   else root.VCEngine = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '2026.12.19-vedetten.3.17';
+  const VERSION = '2026.12.20-vedetten.3.18';
   const IDS = ['R1', 'R2', 'QF', 'SF', 'F'];
   const NAMES = { R1: '1e ronde', R2: 'Tussenronde', QF: 'Kwartfinale', SF: 'Halve finale', F: 'Finale' };
   const TABLE_COMMANDS = new Set(['MATCH_BANK', 'MATCH_RESULT', 'CLEAR_RESULT', 'PRIORITIZE_MATCH', 'PAUSE','START_POOL']);
@@ -1046,7 +1058,7 @@ body.winter .wc-bank span{line-height:1.16}
     bankEnabled: { R1: true, R2: true, QF: false, SF: false, F: false },
     playoffBestOf:{R1:1,R2:1}, playoffLegs:{R1:1,R2:1},
     legs: { R1: 1, R2: 1 }, bestOf: { R1: 1, R2: 1, QF: 1, SF: 1, F: 1 },
-    stageTables: { R1: ['1','2','3','4','5','6','7','8'], R2: ['1','2','3','4','5','6','7','8'], QF: ['1','2','3','4'], SF: ['1','2'], F: ['1'] },
+    stageTables: { R1: ['1','2','3','4','5','6','7','8'], R2: ['1','2','3','4','5','6','7','8'], QF: ['5','6','7','8'], SF: ['7','8'], F: ['8'] },
     drawMethod: 'random', tableMethod: 'ordered', secondRoundMethod: 'spread', knockoutMethod: 'random',
     avoidRematches: true, extraPlaces: 0, extraMethod: 'points', extraPairIds: [],
     tieBreakers: ['playoff'], headToHead: 'wins', withdrawal: 'keep', autoPropose: true,
@@ -1771,6 +1783,41 @@ body.winter .wc-bank span{line-height:1.16}
     m.revision++;
     m.layoutRevision=m.revision;
   }
+  const isKnockout=id=>['QF','SF','F'].includes(id);
+  const knockoutFormatOpen=st=>st.matches.every(m=>m.status==='scheduled'&&!m.bankA&&!m.bankB)&&!st.alerts?.length;
+  function changeKnockout(s,p){
+    const draft=p.scope==='proposal',st=draft?s.proposal:getStage(s);
+    assert(s.revision===p.expectedRevision&&st?.id===p.stageId&&isKnockout(st.id)&&
+      (draft?validateProposal(s,st).ok:p.scope==='active'),'CONFLICT','Open de actuele knock-outindeling opnieuw.');
+    if(p.bestOf!==undefined){
+      assert(PLAYOFF_FORMATS.includes(p.bestOf),'FRAMES','Kies Best of 1, 3, 5, 7 of 9.');
+      assert(knockoutFormatOpen(st),'FRAMES','De wedstrijdlengte kan worden aangepast vóór de eerste uitslag of bankshot van deze ronde.');
+      s.settings.bestOf[st.id]=st.rules.bestOf[st.id]=p.bestOf;
+      if(!draft)st.matches.forEach(markLayout);
+      p.reason=st.name+' · Best of '+p.bestOf;
+    }else{
+      const m=st.matches.find(m=>m.id===p.matchId);
+      assert(m&&m.status==='scheduled'&&!m.bankA&&!m.bankB&&!st.alerts?.some(a=>a.matchId===m.id),
+        'MATCH_FINISHED','Verplaats alleen een open wedstrijd zonder geregistreerd bankshot of uitslagmelding.');
+      const table=s.tables.find(t=>t.id===p.to);
+      assert(table?.enabled&&!table.released,'TABLE_UNAVAILABLE','Kies een beschikbare tafel. Neem een vrijgegeven tafel eerst terug.');
+      const from=m.tableId;
+      m.tableId=table.id;
+      const tables=unique(st.matches.filter(m=>m.status!=='void').map(m=>m.tableId));
+      s.settings.stageTables[st.id]=[...tables];
+      st.rules.stageTables[st.id]=[...tables];
+      if(!draft){
+        markLayout(m);
+        if(st.priorityMatchByTable?.[from]===m.id)delete st.priorityMatchByTable[from];
+      }
+      p.tableId=table.id;p.reason=st.name+' · tafel '+from+' → '+table.id;
+    }
+    st.layoutVersion=(st.layoutVersion||0)+1;
+    if(draft){
+      st.edited=true;st.sourceFingerprint=sourceFingerprint(s);
+      const check=validateProposal(s,st);assert(check.ok,'PROPOSAL_INVALID',check.errors.join(' '));
+    }
+  }
   function tableTargets(s,st,pool){
     if(!poolStatus(st,pool).editable)return [];
     return s.tables.filter(t=>{
@@ -2065,7 +2112,7 @@ body.winter .wc-bank span{line-height:1.16}
     const type=action.type==='SYNC_PARTICIPANTS'?'SET_PARTICIPANTS':
       action.type==='WITHDRAW_TO_RESERVES'?'WITHDRAW_PAIR':
       action.type==='FORMAT_PLAYOFF'?(p.resolutionId?'PLAN_PLAYOFF':'CREATE_TIEBREAK'):
-      ['SET_QUALIFICATION_RULES','SET_ROLLING_ROUND'].includes(action.type)?'SET_SETTINGS':
+      ['SET_QUALIFICATION_RULES','SET_ROLLING_ROUND','SET_KO_SETTINGS'].includes(action.type)?'SET_SETTINGS':
       ['START_MIXED_POOL_ROUND','START_DEFAULT_POOL_ORDER','START_ROLLING_CUP','START_HELD_ROLLING_CUP'].includes(action.type)?'START_STAGE':action.type;
     let auditBefore=null,auditAfter=null,decisionFormat=null,decisionOrder=null;
     if(actor.role==='table') {
@@ -2134,16 +2181,22 @@ body.winter .wc-bank span{line-height:1.16}
         }
       }
       tryAutomaticProposal(s,action.id,stamp);
+    } else if(type==='SET_KNOCKOUT'){
+      changeKnockout(s,p);
     } else if (type==='SET_SETTINGS') {
       const proposed=merge(s.settings,p.patch || {}),v=validateSettings(proposed,s.tables);assert(v.ok,'SETTINGS',v.errors.join(' '));
       const hasCurrentPatch=Object.keys(p.currentPatch||{}).length>0;
       if(overlappingRound(s)){
-        const changed=['secondRound','extraPlaces','stageTables'].some(k=>JSON.stringify(s.settings[k])!==JSON.stringify(proposed[k]));
+        const changed=['secondRound','extraPlaces'].some(k=>s.settings[k]!==proposed[k])||
+          ['R1','R2'].some(id=>!eqSet(s.settings.stageTables[id],proposed.stageTables[id]));
         assert(!changed&&['auto','review'].includes(proposed.rollingMode),'ROLLING','Ronde- en tafelindeling zijn al in gebruik. Je kunt tussen automatisch en eerst controleren wisselen.');
       }
       const defaultsOnly=!hasCurrentPatch&&Object.keys(p.patch||{}).length>0&&Object.keys(p.patch).every(k=>
         ['playoffBestOf','playoffLegs','playoffTable','rollingMode'].includes(k)||(k==='qualificationTie'&&p.scope!=='current'));
-      const keepDraft=defaultsOnly&&s.proposal&&!s.proposal.stale&&s.proposal.sourceFingerprint===sourceFingerprint(s);
+      const patchKeys=Object.keys(p.patch||{});
+      const knockoutOnly=!hasCurrentPatch&&patchKeys.length>0&&patchKeys.every(k=>
+        ['bestOf','stageTables'].includes(k)&&Object.keys(p.patch[k]||{}).every(isKnockout));
+      const keepDraft=(defaultsOnly||knockoutOnly)&&s.proposal&&!s.proposal.stale&&s.proposal.sourceFingerprint===sourceFingerprint(s);
       if (!defaultsOnly && p.scope==='current' && s.activeStageId) {
         const stage=getStage(s);guardDownstream(s,stage);
         const allowed=['winPoints','bankPoints','bankMax','bankEnabled','tieBreakers','headToHead','withdrawal','autoPropose','playoffBestOf','playoffLegs','qualificationTie','playoffTable'];
@@ -2161,7 +2214,17 @@ body.winter .wc-bank span{line-height:1.16}
         }
       }
       s.settings=proposed;
-      if(keepDraft){s.proposal.rules=merge(s.proposal.rules,p.patch);s.proposal.sourceFingerprint=sourceFingerprint(s);}
+      if(keepDraft){
+        const draft=s.proposal,tables=proposed.stageTables[draft.id];
+        if(knockoutOnly&&isKnockout(draft.id)&&p.patch.stageTables?.[draft.id]&&
+           !eqSet(tables,unique(draft.matches.map(m=>m.tableId)))){
+          assert(tables.every(id=>s.tables.some(t=>t.id===id&&t.enabled&&!t.released)),
+            'TABLE_UNAVAILABLE','Neem de gekozen tafel eerst terug of kies een beschikbare tafel.');
+          draft.matches.forEach((m,i)=>{m.tableId=tables[i%tables.length];});
+          draft.layoutVersion=(draft.layoutVersion||0)+1;
+        }
+        draft.rules=merge(draft.rules,p.patch);draft.sourceFingerprint=sourceFingerprint(s);
+      }
       invalidateProposal(s);
     } else if(type==='ADD_RESERVE_TO_POOL'){
       addReserveToPool(s,p,action.id);
@@ -4319,6 +4382,8 @@ const explanations={
   'release-table':'Geef deze tafel vrij voor verhuur of neem hem weer terug in het toernooi.',
   'pair-device':'Maak een nieuwe koppel-QR voor deze tafel. Scan hem met de tablet die hier uitslagen moet registreren.',
   'revoke-device':'Trek de bestaande koppeling van deze tafel in. Je kunt daarna een ander apparaat koppelen.',
+  'knockout-format':'Wijzig de wedstrijdlengte van de knock-outronde voordat een uitslag of bankshot is geregistreerd.',
+  'knockout-table':'Zet deze geplande knock-outpartij op een andere beschikbare tafel.',
   'sync-first-layout':'Werk het bestaande eerste-rondevoorstel bij. Uitvallers gaan naar Reserves en geplaatste koppels behouden hun tafel.',
   'revoke-all-devices':'Ontkoppel alle tafels van het geopende toernooi. Eerder gemaakte QR-codes vervallen.',
   'pairing-status':'Bekijk per tafel of er een koppeling is, of het apparaat online is en wanneer er voor het laatst contact was.',
@@ -4817,7 +4882,7 @@ function tabletHTML(readonly){
     <div class="wc-id"><strong>Tafel ${esc(t.id)}</strong><span>${app.managedTable?'Vergrendeld':adminTable()?'Wedstrijdleiding':app.state.isTest?'Testtoernooi':readonly?'Kijken':'Tafelbediening'}</span></div>
     <div class="wc-name"><span>SPORTCAFÉ HIPPO</span><h1>${esc(app.state.name.replace(/^TEST · /,''))}</h1></div>
     <div class="wc-tools">${readonly?btn('Alle tafels','view','','wc-control'):t.mode!=='central'&&online&&!t.released?actionIcon('pause-table',t.paused?'go':'pause',t.paused?'Hervatten':'Pauze'):''}
-      ${actionIcon('fullscreen','expand','Volledig scherm')}${actionIcon('refresh','refresh','Vernieuwen')}
+      ${btn(glyph(document.fullscreenElement?'close':'expand'),'fullscreen',`aria-label="${document.fullscreenElement?'Volledig scherm sluiten':'Volledig scherm'}" title="${document.fullscreenElement?'Volledig scherm sluiten':'Volledig scherm'}"`,'wc-control wc-fullscreen')}${actionIcon('refresh','refresh','Vernieuwen')}
       ${!readonly&&!app.managedTable&&!adminTable()?actionIcon('admin','close','Voorbeeld sluiten'):''}
     </div></header>
     ${note?`<div class="wc-note">${esc(note)}</div>`:''}
@@ -5227,6 +5292,7 @@ async function confirmLayout(){
     if($('#replacement-source').value)params.reserve=$('#replacement-source').value;
     else{params.first=$('#new-first').value;params.second=$('#new-second').value;}
   }
+  if(type==='SET_KNOCKOUT'){if($('#knockout-best'))params.bestOf=Number($('#knockout-best').value);else params.to=$('#knockout-to').value;}
   if(type==='ADD_RESERVE_TO_POOL'){
     if(!$('#reserve-add-form').reportValidity())return;
     params.reserve=$('#reserve-add-name').value;
@@ -5280,7 +5346,7 @@ async function saveOrder(){
 
 function participantsHTML(){const t=app.state;return `<section class="panel"><header><h2>${t.pairs.length} koppels</h2><div class="tools">${btn('Reserves ('+(t.reserves||[]).length+')','edit-reserves','','secondary small')}${btn('Lijst downloaden','export-pairs','','outline small')}${pdfLayoutButton()}${btn('Deelnemers wijzigen','edit-participants','','secondary small')}</div></header><p class="muted small" style="margin-bottom:15px">${t.reserves?.length?'<b>Reserves</b> · '+t.reserves.map(esc).join(' · ')+'<br>':''}De volgorde blijft bewaard voor een indeling op lijstvolgorde. Vaststaande koppels worden bij het loten van spelers niet opgebroken.</p><div class="grid"><ol class="pair-list">${t.pairs.slice(0,Math.ceil(t.pairs.length/2)).map(pairRow).join('')}</ol><ol class="pair-list" style="counter-reset:pairs ${Math.ceil(t.pairs.length/2)}">${t.pairs.slice(Math.ceil(t.pairs.length/2)).map(pairRow).join('')}</ol></div></section>`;}
 function pairRow(p){return `<li><span>${esc(p.name)}</span>${p.fixed?chip('Vast'):''}${!app.state.stages.length&&p.active?btn('Naar reserves','make-reserve',`data-pair="${esc(p.id)}"`,'outline small'):''}${p.active===false?chip('Uitgevallen','warn'):btn('Afmelden','withdraw',`data-pair="${p.id}"`,'outline small')}</li>`;}
-function draftHTML(t,p){let proposal='';if(p){const v=E.validateProposal(t,p),sync=!t.stages.length&&p.id==='R1'&&!v.ok;proposal=`<section class="panel"><header><div><div class="eyebrow">Voorstel · nog niet gestart</div><h2>${esc(p.name||STAGES[p.id])}</h2></div><div class="tools">${sync?btn('Indeling bijwerken','sync-first-layout','','secondary small'):''}${btn('Nieuw voorstel','propose','','secondary small')}${btn('Start '+esc(p.name||STAGES[p.id]),'start-stage',v.ok?'':'disabled', '')}</div></header>${p.stale?`<div class="notice warn">${sync?'Het voorstel is verouderd. Met Indeling bijwerken pas je de bestaande tafels aan de deelnemerslijst aan.':'Dit voorstel is verouderd door gewijzigde brongegevens. Maak een nieuw voorstel vóór het starten.'}</div>`:''}${!v.ok?`<div class="notice warn"><strong>Controleer de indeling</strong><ul>${v.errors.map(e=>`<li>${esc(sync?e.replace('Maak een nieuw voorstel.','Werk de bestaande indeling bij.'):e)}</li>`).join('')}</ul></div>`:''}${p.pools.length?layoutBoard(p):`${knockoutTools(p)}<div class="stack">${p.matches.map(m=>`<div class="form-grid three"><label>Wedstrijd ${m.order} · koppel 1<select data-change="proposal-ko" data-match="${m.id}" data-field="a">${koOptions(p,m.a)}</select></label><label>Koppel 2<select data-change="proposal-ko" data-match="${m.id}" data-field="b">${koOptions(p,m.b)}</select></label><label>Tafel<select data-change="proposal-ko" data-match="${m.id}" data-field="tableId">${tableOptions(m.tableId)}</select></label></div>`).join('')}</div>`}<div class="form-help">${p.matches.length} reguliere wedstrijden in dit voorstel · ${p.pools.length||p.matches.length} ${p.pools.length?'poules':'partijen'}</div></section>`;}return proposal;}
+function draftHTML(t,p){let proposal='';if(p){const v=E.validateProposal(t,p),sync=!t.stages.length&&p.id==='R1'&&!v.ok;proposal=`<section class="panel"><header><div><div class="eyebrow">Voorstel · nog niet gestart</div><h2>${esc(p.name||STAGES[p.id])}</h2></div><div class="tools">${sync?btn('Indeling bijwerken','sync-first-layout','','secondary small'):''}${btn('Nieuw voorstel','propose','','secondary small')}${btn('Start '+esc(p.name||STAGES[p.id]),'start-stage',v.ok?'':'disabled', '')}</div></header>${p.stale?`<div class="notice warn">${sync?'Het voorstel is verouderd. Met Indeling bijwerken pas je de bestaande tafels aan de deelnemerslijst aan.':'Dit voorstel is verouderd door gewijzigde brongegevens. Maak een nieuw voorstel vóór het starten.'}</div>`:''}${!v.ok?`<div class="notice warn"><strong>Controleer de indeling</strong><ul>${v.errors.map(e=>`<li>${esc(sync?e.replace('Maak een nieuw voorstel.','Werk de bestaande indeling bij.'):e)}</li>`).join('')}</ul></div>`:''}${p.pools.length?layoutBoard(p):`${knockoutControls(p)}${knockoutTools(p)}<div class="stack">${p.matches.map(m=>`<div class="form-grid three"><label>Wedstrijd ${m.order} · koppel 1<select data-change="proposal-ko" data-match="${m.id}" data-field="a">${koOptions(p,m.a)}</select></label><label>Koppel 2<select data-change="proposal-ko" data-match="${m.id}" data-field="b">${koOptions(p,m.b)}</select></label><label>Tafel<select data-change="proposal-ko" data-match="${m.id}" data-field="tableId">${tableOptions(m.tableId,true)}</select></label></div>`).join('')}</div>`}<div class="form-help">${p.matches.length} reguliere wedstrijden in dit voorstel · ${p.pools.length||p.matches.length} ${p.pools.length?'poules':'partijen'}</div></section>`;}return proposal;}
 
 function routeGuide(){
   return `<div class="route-guide"><section><h3>Met tussenronde</h3>
@@ -5372,11 +5438,34 @@ function flowCard(tb,s,f){
       ${beforeStart?btn('Start poule','admin-start',attrs+(canStart?'':' disabled'),'small'):btn('Tafelscherm','table',a+` aria-label="Tafelscherm van tafel ${esc(tb.id)}"`,'small')}
     </div></section>`;
 }
+function knockoutControls(st){
+  if(!['QF','SF','F'].includes(st.id))return '';
+  const scope=st===app.state.proposal?'proposal':'active';
+  const base=`data-scope="${scope}" data-stage="${esc(st.id)}"`;
+  const editable=st.matches.filter(m=>m.status==='scheduled'&&!m.bankA&&!m.bankB&&!st.alerts?.some(a=>a.matchId===m.id));
+  const buttons=editable.map(m=>btn('Partij '+m.order+' · tafel '+esc(m.tableId),'knockout-table',base+` data-match="${esc(m.id)}"`,'outline small')).join('');
+  return `<div class="board-actions"><strong>${esc(st.name)} · Best of ${st.rules.bestOf[st.id]}</strong><div class="tools">
+    ${editable.length&&editable.length===st.matches.length&&!st.alerts?.length?btn('Wedstrijdlengte','knockout-format',base,'secondary small'):''}${buttons}
+    </div></div>`;
+}
+function knockoutDialog(d,format){
+  const st=layoutOf(d.scope);
+  if(st?.id!==d.stage)throw Error('Open de actuele knock-outindeling opnieuw.');
+  const m=st.matches.find(m=>m.id===d.match);
+  const payload={scope:d.scope,stageId:st.id,expectedRevision:app.state.revision,...(format?{}:{matchId:d.match})};
+  const tables=app.state.tables.filter(t=>t.enabled&&!t.released);
+  pendingLayout('SET_KNOCKOUT',payload,format?'Wedstrijdlengte wijzigen':'Tafel wijzigen',
+    format?`<label>${esc(st.name)}<select id="knockout-best">${playoffFrames(st.rules.bestOf[st.id])}</select></label>
+       <p>Wijzig de wedstrijdlengte vóór de eerste uitslag of bankshot van deze ronde. Stem dit af met de koppels.</p>`:
+      `<p>${esc(name(m.a))} VS ${esc(name(m.b))}</p><label>Nieuwe tafel<select id="knockout-to">${opt(tables.map(t=>[t.id,t.name]),m.tableId)}</select></label>
+       <p>De wedstrijd verschijnt op het tafelscherm van de gekozen tafel.</p>`,
+    'Wijziging opslaan');
+}
 function knockoutGrid(s,times){
   const t=app.state,used=new Set(s.matches.filter(m=>m.status!=='void').map(m=>m.tableId));
   const playing=t.tables.filter(tb=>used.has(tb.id)),others=t.tables.filter(tb=>!used.has(tb.id));
   const finished=tournamentFinished()&&!s.alerts?.length;
-  return `${finished?`<div class="flow-champion">${awardsHTML()}${btn('Toon winnaar in Kijken','presentation','data-mode="awards"','small')}</div>`:knockoutTools(s)}
+  return `${knockoutControls(s)}${finished?`<div class="flow-champion">${awardsHTML()}${btn('Toon winnaar in Kijken','presentation','data-mode="awards"','small')}</div>`:knockoutTools(s)}
     <div class="flow-grid knockout-grid" style="--games:${Math.max(1,playing.length)}">${playing.map(tb=>flowCard(tb,s,times.get(tb.id))).join('')}</div>
     ${others.length?`<div class="flow-other"><strong>Overige tafels</strong>${others.map(tb=>{
       const slot=times.get(tb.id).slot;
@@ -5487,7 +5576,7 @@ function roundsHTML(){
   </div>`;
 }
 
-function tableOptions(current){return app.state.tables.map(t=>`<option value="${esc(t.id)}" ${String(current)===t.id?'selected':''}>${esc(t.name)}${t.released?' · vrijgegeven':''}${!t.enabled?' · uitgeschakeld':''}</option>`).join('');}
+function tableOptions(current,availableOnly=false){return app.state.tables.filter(t=>!availableOnly||t.enabled&&!t.released||t.id===String(current)).map(t=>`<option value="${esc(t.id)}" ${String(current)===t.id?'selected':''}>${esc(t.name)}${t.released?' · vrijgegeven':''}${!t.enabled?' · uitgeschakeld':''}</option>`).join('');}
 function koOptions(p,current){const ids=p.participantIds||[...new Set(p.matches.flatMap(m=>[m.a,m.b]))];return ids.map(id=>`<option value="${id}" ${id===current?'selected':''}>${esc(name(id))}</option>`).join('');}
 let scoreFilters={table:'',query:'',status:'all',order:safeGet('vc.resultsOrder')==='pool'?'pool':'time'};
 const selectedStage=()=>app.state.stages.find(s=>s.id===app.filterStage)||stage();
@@ -5633,7 +5722,7 @@ function tablesHTML(){
       </div></section>`).join('')}</div>`;
 }
 function logHTML(){
-const labels={SYNC_FIRST_LAYOUT:'Tafelindeling bijgewerkt',WITHDRAW_PAIR:'Koppel afgemeld',SET_PARTICIPANTS:'Koppellijst bijgewerkt',ASSIGN_ROLLING_TABLE:'Tafel voor tussenronde klaargezet',RELEASE_ROLLING_POOL:'Tussenrondepoule vrijgegeven',ROLLING_POOL_STARTED:'Tussenrondepoule gestart',START_ROLLING_POOL:'Tussenrondepoule gestart vanuit Beheer',SWAP_ROLLING_PAIRS:'Tussenrondepoule aangepast',ADD_RESERVE_TO_POOL:'Reserve aan poule toegevoegd',IMPORT_TEAM_LAYOUT:'PDF-indeling toegepast',AUTO_PLAYOFF:'Play-off automatisch ingepland',SWAP_PAIRS:'Koppels gewisseld',MOVE_POOL:'Tafel gewijzigd',PROGRAM_ORDER:'Programma aangepast',SET_RESERVES:'Reservelijst gewijzigd',REPLACE_PAIR:'Koppel vervangen',SCORE_ALERT:'Dubbele uitslag gemeld',OFFLINE_DECISION:'Lokale invoer beoordeeld',DECIDE_SCORE:'Uitslag beoordeeld',START_POOL:'Poule gestart',PLAN_PLAYOFF:'Play-offplanning aangepast',PROPOSE_STAGE:'Rondevoorstel gemaakt',UPDATE_PROPOSAL:'Indeling aangepast',START_STAGE:'Ronde gestart',MATCH_BANK:'Gecallde bankshot gewijzigd',MATCH_RESULT:'Uitslag vastgelegd',CLEAR_RESULT:'Uitslag verwijderd',SET_SETTINGS:'Instellingen gewijzigd',SET_PARTICIPANTS:'Deelnemers gewijzigd',SET_TABLE:'Tafelinstelling gewijzigd',PAUSE:'Pauze gewijzigd',RESOLVE_TIE:'Gelijke stand beslist',CREATE_TIEBREAK:'Beslissingswedstrijd ingepland',WITHDRAW_PAIR:'Koppel afgemeld',RESET_FROM_STAGE:'Rondes teruggezet',PRESENTATION:'Kijken gewijzigd',PUBLISH:'Publicatie gewijzigd',PRIORITIZE_MATCH:'Voorrang ingesteld'};
+const labels={SET_KNOCKOUT:'Knock-outindeling bijgewerkt',SYNC_FIRST_LAYOUT:'Tafelindeling bijgewerkt',WITHDRAW_PAIR:'Koppel afgemeld',SET_PARTICIPANTS:'Koppellijst bijgewerkt',ASSIGN_ROLLING_TABLE:'Tafel voor tussenronde klaargezet',RELEASE_ROLLING_POOL:'Tussenrondepoule vrijgegeven',ROLLING_POOL_STARTED:'Tussenrondepoule gestart',START_ROLLING_POOL:'Tussenrondepoule gestart vanuit Beheer',SWAP_ROLLING_PAIRS:'Tussenrondepoule aangepast',ADD_RESERVE_TO_POOL:'Reserve aan poule toegevoegd',IMPORT_TEAM_LAYOUT:'PDF-indeling toegepast',AUTO_PLAYOFF:'Play-off automatisch ingepland',SWAP_PAIRS:'Koppels gewisseld',MOVE_POOL:'Tafel gewijzigd',PROGRAM_ORDER:'Programma aangepast',SET_RESERVES:'Reservelijst gewijzigd',REPLACE_PAIR:'Koppel vervangen',SCORE_ALERT:'Dubbele uitslag gemeld',OFFLINE_DECISION:'Lokale invoer beoordeeld',DECIDE_SCORE:'Uitslag beoordeeld',START_POOL:'Poule gestart',PLAN_PLAYOFF:'Play-offplanning aangepast',PROPOSE_STAGE:'Rondevoorstel gemaakt',UPDATE_PROPOSAL:'Indeling aangepast',START_STAGE:'Ronde gestart',MATCH_BANK:'Gecallde bankshot gewijzigd',MATCH_RESULT:'Uitslag vastgelegd',CLEAR_RESULT:'Uitslag verwijderd',SET_SETTINGS:'Instellingen gewijzigd',SET_PARTICIPANTS:'Deelnemers gewijzigd',SET_TABLE:'Tafelinstelling gewijzigd',PAUSE:'Pauze gewijzigd',RESOLVE_TIE:'Gelijke stand beslist',CREATE_TIEBREAK:'Beslissingswedstrijd ingepland',WITHDRAW_PAIR:'Koppel afgemeld',RESET_FROM_STAGE:'Rondes teruggezet',PRESENTATION:'Kijken gewijzigd',PUBLISH:'Publicatie gewijzigd',PRIORITIZE_MATCH:'Voorrang ingesteld'};
 const summary=r=>r?`${r.status==='completed'?name(r.winner)+' wint · '+r.framesA+'–'+r.framesB:'Nog geen uitslag'} · bank ${r.bankA||0}–${r.bankB||0}`:'';
 return `<section class="panel"><header><h2>Logboek</h2>${btn('Printen','print','','outline small')}</header>${[...(app.state.log||[])].reverse().map(l=>`<div class="log-item"><strong>${esc(l.message||labels[l.type]||l.type||'Wijziging')}</strong><small>${esc(time(l.at||l.timestamp||l.createdAt))} · ${esc((l.actor?.role||l.role||l.actor)==='table'?'Tafel '+(l.tableId||'?'):'Wedstrijdleiding')}${l.reason?' · '+esc(l.reason):''}</small>${l.tableId?`<span>Tafel ${esc(l.tableId)} · </span>`:''}${l.poolId?esc(l.poolId)+' · ':''}${l.choice?esc(({pause:'Pauze gestart',resume:'Hervat',manual:'Handmatig',draw:'Loting',current:'Huidige behouden',alternative:'Andere gebruikt',local:'Lokale gebruikt',undo:'Opnieuw spelen',later:'Gereserveerd',cancel:'Geannuleerd',playoff:'Direct spelen'})[l.choice]||l.choice):''}${l.playoffFormat?' · Best of '+esc(l.playoffFormat.bestOf)+(l.playoffFormat.legs===2?' · Heen en terug':''):''}${l.theme?esc(winterThemes[l.theme]):''}${l.orderedPairIds?esc(l.orderedPairIds.map(name).join(' · ')):''}${l.uid?`<small>Door ${esc(l.uid)}</small>`:''}${l.matchId?`<span class="tiny muted">${esc(l.matchId)}</span>`:''}${l.before?`<p class="small muted">Voor: ${esc(summary(l.before))}</p>`:''}${l.after?`<p class="small">Na: ${esc(summary(l.after))}</p>`:''}</div>`).join('')||'<p class="muted">Nog geen wijzigingen.</p>'}</section>`;
 }
@@ -5709,8 +5798,8 @@ else{const rows=parseRows(w.personText),seen=new Set();for(const r of rows){if(r
 if(pairs.length<8)throw new Error('Voeg minimaal acht koppels toe voor een toernooi met kwartfinales.');if(pairs.length>64)throw new Error('Deze versie ondersteunt maximaal 64 koppels.');const seenNames=new Set();for(const p of pairs){if(seenNames.has(key(p.name)))throw new Error('Dubbele koppelnaam: '+p.name);seenNames.add(key(p.name));if(p.name.length>150)throw new Error('Een koppelnaam is te lang (maximaal 150 tekens).');}return{pairs,persons,importLayout:layout};}
 function captureWizard(){const w=app.wizard,f=$('#wizard-form');if(!f.checkValidity()){f.reportValidity();throw new Error('Controleer de ingevulde velden.');}w.settings=getSettings(f,w.settings);if(w.step===0){w.name=$('#w-name').value.trim();w.isTest=$('#w-test').checked;const count=Number($('#w-tables').value);if(count!==w.count){w.count=count;const ids=Array.from({length:count},(_,i)=>String(i+1));w.settings.stageTables.R1=ids.slice();w.settings.stageTables.R2=ids.slice(0,8);w.settings.stageTables.QF=ids.slice(0,Math.min(4,count));w.settings.stageTables.SF=ids.slice(0,Math.min(2,count));w.settings.stageTables.F=ids.slice(0,1);}if(!w.name)throw new Error('Geef het toernooi een naam.');}if(w.step===1){w.pairText=$('#w-pairs')?.value??w.pairText;w.personText=$('#w-persons')?.value??w.personText;w.fixedText=$('#w-fixed')?.value??w.fixedText;w.layoutText=$('#w-layout')?.value??w.layoutText;Object.assign(w,parseParticipants(w));}}
 function wizardState(){const w=app.wizard;let t=E.createTournament({id:uid(w.isTest?'test':'cup'),name:w.name,isTest:w.isTest,pairs:w.pairs,persons:w.persons,settings:w.settings,tables:Array.from({length:w.count},(_,i)=>({id:String(i+1),name:'Tafel '+(i+1),enabled:true,released:false,mode:'tablet'}))});t=E.dispatch(t,{id:uid(),type:'PROPOSE_STAGE',payload:{seed:w.seed}},{role:'admin'});if(w.importLayout){const p=clone(t.proposal),groups=[...new Set(w.importLayout.map(x=>x.pool))];if(groups.length!==p.pools.length)throw new Error(`De import bevat ${groups.length} poules; er moeten ${p.pools.length} poules zijn, één per ingeplande tafel.`);groups.forEach((g,i)=>{const rows=w.importLayout.filter(x=>x.pool===g);if(new Set(rows.map(r=>r.tableId)).size!==1)throw new Error('Een poule moet gedurende de ronde op één tafel blijven.');p.pools[i].name=g;p.pools[i].pairIds=rows.map(r=>r.pairId);p.pools[i].tableId=rows[0].tableId;});t=E.dispatch(t,{id:uid(),type:'UPDATE_PROPOSAL',payload:{proposal:p}},{role:'admin'});}return t;}
-function showScore(matchId,selected){if(app.store?.role!=='admin'||app.managedTable||viewerBuild||app.mode==='viewer')throw Error('Alleen Beheer kan een uitslag corrigeren.');const m=findMatch(matchId);if(m?.held&&m.status==='scheduled')throw Error('Start eerst de reservering via Beslissingen.');if(!m)throw new Error('Deze wedstrijd is niet gevonden.');const st=app.state.stages.find(s=>s.id===m.stageId),best=E.matchBestOf(st,m),target=E.frameTarget(st,m),winner=selected||m.winner||m.a;const completed=m.status==='completed';const fa=completed?m.framesA:winner===m.a?target:0,fb=completed?m.framesB:winner===m.b?target:0;const bank=st.rules.bankEnabled[st.id]&&m.kind!=='tiebreak';showModal(completed?'Uitslag corrigeren':'Uitslag bevestigen',`<form id="score-form" data-match="${m.id}" data-stage-key="${esc(st.proposalId)}" data-revision="${m.revision}"><div class="row between"><span class="muted small">${esc(st.name)} · Tafel ${esc(m.tableId)} · ${(m.kind==='tiebreak'?'Play-off · ':'')+'Best of '+best}</span>${chip(completed?'Correctie':'Eén bevestiging')}</div><label style="margin-top:18px">Winnende koppel<select id="score-winner" data-target="${target}"><option value="${m.a}" ${winner===m.a?'selected':''}>${esc(matchName(m,'a'))}</option><option value="${m.b}" ${winner===m.b?'selected':''}>${esc(matchName(m,'b'))}</option></select></label><div class="score-inputs"><label>${esc(matchName(m,'a'))}<input type="number" id="score-a" min="0" max="${target}" value="${fa}" required></label><span class="score-divider">–</span><label>${esc(matchName(m,'b'))}<input type="number" id="score-b" min="0" max="${target}" value="${fb}" required></label></div>${bank?`<div class="form-grid"><label class="check"><input type="checkbox" id="score-bank-a" ${m.bankA?'checked':''}><span>Gecallde bankshot ${esc(matchName(m,'a'))}</span></label><label class="check"><input type="checkbox" id="score-bank-b" ${m.bankB?'checked':''}><span>Gecallde bankshot ${esc(matchName(m,'b'))}</span></label></div>`:''}<label class="check"><input id="score-walkover" type="checkbox" ${m.walkover?'checked':''}><span>Niet gespeeld: tegenstander geeft op / is afwezig</span></label>${completed?`<div class="notice small">Huidige uitslag · ${esc(matchName(m,m.winner===m.a?'a':'b'))} wint · ${m.framesA}–${m.framesB}${bank?' · BS '+m.bankA+'–'+m.bankB:''}${m.walkover?' · WO':''}</div>`:''}<p class="form-help">${completed?'De oude en nieuwe uitslag blijven traceerbaar in het logboek.':'Controleer de uitslag met de deelnemers aan tafel en bevestig één keer.'}</p></form>`,`${completed?btn('Uitslag verwijderen','clear-score','','danger'):''}${btn(completed?'Correctie bevestigen':'Bevestigen & opslaan','save-score','','')}`);}
-async function saveScore(){if(app.store?.role!=='admin'||app.managedTable||viewerBuild||app.mode==='viewer')return;const form=$('#score-form');if(!form.checkValidity()){form.reportValidity();return;}const id=form.dataset.match,m=findMatch(id);const p={stageKey:form.dataset.stageKey,matchId:id,winner:$('#score-winner').value,framesA:Number($('#score-a').value),framesB:Number($('#score-b').value),bankA:$('#score-bank-a')?.checked?1:0,bankB:$('#score-bank-b')?.checked?1:0,expectedMatchRevision:Number(form.dataset.revision),walkover:!!$('#score-walkover')?.checked};if(p.walkover){p.bankA=0;p.bankB=0;}await dispatch('MATCH_RESULT',p);closeModal();if(app.mode==='table'&&m.status!=='completed')showWinner(p.winner);else toast('Uitslag opgeslagen.');}
+function showScore(matchId,selected){if(app.store?.role!=='admin'||app.managedTable||viewerBuild||app.mode==='viewer')throw Error('Alleen Beheer kan een uitslag corrigeren.');const m=findMatch(matchId);if(m?.held&&m.status==='scheduled')throw Error('Start eerst de reservering via Beslissingen.');if(!m)throw new Error('Deze wedstrijd is niet gevonden.');const st=app.state.stages.find(s=>s.id===m.stageId),best=E.matchBestOf(st,m),target=E.frameTarget(st,m),winner=selected||m.winner||m.a;const completed=m.status==='completed';const fa=completed?m.framesA:winner===m.a?target:0,fb=completed?m.framesB:winner===m.b?target:0;const bank=st.rules.bankEnabled[st.id]&&m.kind!=='tiebreak';showModal(completed?'Uitslag corrigeren':'Uitslag bevestigen',`<form id="score-form" data-match="${m.id}" data-stage-key="${esc(st.proposalId)}" data-revision="${m.revision}"><div class="row between"><span class="muted small">${esc(st.name)} · Tafel ${esc(m.tableId)} · ${(m.kind==='tiebreak'?'Play-off · ':'')+'Best of '+best}</span>${chip(completed?'Correctie':'Eén bevestiging')}</div><label style="margin-top:18px">Winnende koppel<select id="score-winner" data-target="${target}"><option value="${m.a}" ${winner===m.a?'selected':''}>${esc(matchName(m,'a'))}</option><option value="${m.b}" ${winner===m.b?'selected':''}>${esc(matchName(m,'b'))}</option></select></label>${target>1?`<div class="score-inputs"><label>${esc(matchName(m,'a'))}<input type="number" id="score-a" min="0" max="${target}" value="${fa}" required></label><span class="score-divider">–</span><label>${esc(matchName(m,'b'))}<input type="number" id="score-b" min="0" max="${target}" value="${fb}" required></label></div>`: ''}${bank?`<div class="form-grid"><label class="check"><input type="checkbox" id="score-bank-a" ${m.bankA?'checked':''}><span>Gecallde bankshot ${esc(matchName(m,'a'))}</span></label><label class="check"><input type="checkbox" id="score-bank-b" ${m.bankB?'checked':''}><span>Gecallde bankshot ${esc(matchName(m,'b'))}</span></label></div>`:''}<label class="check"><input id="score-walkover" type="checkbox" ${m.walkover?'checked':''}><span>Niet gespeeld: tegenstander geeft op / is afwezig</span></label>${completed?`<div class="notice small">Huidige uitslag · ${esc(matchName(m,m.winner===m.a?'a':'b'))} wint · ${m.framesA}–${m.framesB}${bank?' · BS '+m.bankA+'–'+m.bankB:''}${m.walkover?' · WO':''}</div>`:''}<p class="form-help">${completed?'De oude en nieuwe uitslag blijven traceerbaar in het logboek.':'Controleer de uitslag met de deelnemers aan tafel en bevestig één keer.'}</p></form>`,`${completed?btn('Uitslag verwijderen','clear-score','','danger'):''}${btn(completed?'Correctie bevestigen':'Bevestigen & opslaan','save-score','','')}`);}
+async function saveScore(){if(app.store?.role!=='admin'||app.managedTable||viewerBuild||app.mode==='viewer')return;const form=$('#score-form');if(!form.checkValidity()){form.reportValidity();return;}const id=form.dataset.match,m=findMatch(id);const winner=$('#score-winner').value;const p={stageKey:form.dataset.stageKey,matchId:id,winner,framesA:$('#score-a')?Number($('#score-a').value):Number(winner===m.a),framesB:$('#score-b')?Number($('#score-b').value):Number(winner===m.b),bankA:$('#score-bank-a')?.checked?1:0,bankB:$('#score-bank-b')?.checked?1:0,expectedMatchRevision:Number(form.dataset.revision),walkover:!!$('#score-walkover')?.checked};if(p.walkover){p.bankA=0;p.bankB=0;}await dispatch('MATCH_RESULT',p);closeModal();if(app.mode==='table'&&m.status!=='completed')showWinner(p.winner);else toast('Uitslag opgeslagen.');}
 function download(filename,data,mime='application/json'){const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function chooseFile(accept='.json,application/json'){return new Promise(resolve=>{const el=document.createElement('input');el.type='file';el.accept=accept;el.addEventListener('change',()=>resolve(el.files[0]||null),{once:true});el.addEventListener('cancel',()=>resolve(null),{once:true});el.click();});}
 async function readFile(file){if(!file)return null;if(file.size>3000000)throw new Error('Dit bestand is groter dan 3 MB. Gebruik een Vedettencup JSON-back-up of een klein tekstbestand.');return file.text();}
@@ -5757,6 +5846,8 @@ case'to-decisions':case'table-scores':{
   await switchMode('admin');break;
 }
 case'preview-prize':showWinner(app.state.pairs[0]?.id,d.table);break;
+case'knockout-format':knockoutDialog(d,true);break;
+case'knockout-table':knockoutDialog(d,false);break;
 case'ko-replace':knockoutReplace(d.scope);break;
 case'ko-pair':{
   const st=layoutOf(d.scope),m=st?.matches.find(x=>x.id===d.ko&&x.status==='scheduled');
@@ -5805,7 +5896,7 @@ case'decide':await decide();break;
 case'compare':await compareScores(d.alert,d.operation);break;
 case'save-comparison':await resolveScore();break;
 case'close-modal':closeModal();break;
-case'faq':showModal('FAQ · '+E.VERSION,`<div class="stack"><h3>Nieuw in v3.17 · 19 december</h3><p>Vóór de eerste ronde werkt Beheer bij een afmelding ook Reserves en het wedstrijdprogramma bij. Bij een bestaand verouderd voorstel kun je in Toernooiverloop Indeling bijwerken kiezen.</p><h3>Nieuw in v3.16 · 19 december</h3>
+case'faq':showModal('FAQ · '+E.VERSION,`<div class="stack"><h3>Nieuw in v3.18 · 20 december</h3><p>In Toernooiverloop kun je de wedstrijdlengte en tafel van de knock-out wijzigen. Bij Best of 1 zijn er geen extra framevelden. Nieuwe toernooien spelen de finale op tafel 8.</p><h3>Nieuw in v3.17 · 19 december</h3><p>Vóór de eerste ronde werkt Beheer bij een afmelding ook Reserves en het wedstrijdprogramma bij. Bij een bestaand verouderd voorstel kun je in Toernooiverloop Indeling bijwerken kiezen.</p><h3>Nieuw in v3.16 · 19 december</h3>
 <p>In Tafels &amp; apparaten staat per tafel de koppeling, de verbinding en het laatste contact. Gebruik Alle tafels ontkoppelen om na bevestiging de koppelingen van dit toernooi in te trekken. In de toernooilijst kun je testtoernooien verwijderen.</p>
 <h3>Nieuw in v3.15 · 19 december</h3>
 <p>Bij gespreid starten worden vervolg­poules klaargezet. In Toernooiverloop kun je koppels of tafels wijzigen en elke poule apart vrijgeven. De tablet houdt de vorige eindstand in beeld tot de vrijgave.</p>
@@ -5934,7 +6025,8 @@ case'save-settings':{
   if(scope==='current'&&Object.keys(currentPatch).length&&
      !window.confirm('Pas de aangepaste regels ook toe op de huidige ronde?'))break;
   if(Object.keys(patch).length||Object.keys(currentPatch).length){
-    const type='rollingMode' in patch?'SET_ROLLING_ROUND':
+    const onlyKnockout=Object.keys(patch).length>0&&Object.entries(patch).every(([key,values])=>['stageTables','bestOf'].includes(key)&&Object.keys(values).every(id=>['QF','SF','F'].includes(id)));
+    const type=onlyKnockout?'SET_KO_SETTINGS':'rollingMode' in patch?'SET_ROLLING_ROUND':
       ['qualificationTie','playoffTable'].some(k=>k in patch)||scope==='current'?'SET_QUALIFICATION_RULES':'SET_SETTINGS';
     await dispatch(type,{patch,scope,currentPatch});
   }
@@ -6022,7 +6114,7 @@ if(el.id==='admin-winner-popup'&&adminTable()){
 if(el.id==='reserve-add-pool'){reserveAddPreview();return;}
 if(el.id==='w-input-mode'){const w=app.wizard;w.pairText=$('#w-pairs')?.value??w.pairText;w.personText=$('#w-persons')?.value??w.personText;w.fixedText=$('#w-fixed')?.value??w.fixedText;w.layoutText=$('#w-layout')?.value??w.layoutText;w.mode=el.value;render();return;}
 if(el.id==='score-walkover'){for(const k of ['#score-bank-a','#score-bank-b']){const bank=$(k);if(bank){if(el.checked)bank.checked=false;bank.disabled=el.checked;}}return;}
-if(el.id==='score-winner'){const m=findMatch($('#score-form').dataset.match),target=Number(el.dataset.target);$('#score-a').value=el.value===m.a?target:0;$('#score-b').value=el.value===m.b?target:0;return;}
+if(el.id==='score-winner'){const m=findMatch($('#score-form').dataset.match),target=Number(el.dataset.target);if($('#score-a')){$('#score-a').value=el.value===m.a?target:0;$('#score-b').value=el.value===m.b?target:0;}return;}
 if(el.id==='replacement-source'){const f=$('#new-names');f.disabled=f.hidden=!!el.value;return;}
 if(el.id==='order-pool'||el.id==='order-mode'){displayOrder(el.id==='order-pool');return;}
 if(el.id==='decision-kind'){decisionFields();return;}
@@ -6042,9 +6134,22 @@ case'proposal-table':{
   break;
 }
 case'proposal-pair':{const p=clone(app.state.proposal),from=p.pools.find(x=>x.id===el.dataset.pool),to=p.pools.find(x=>x.id===el.value);if(from.id!==to.id){from.pairIds=from.pairIds.filter(id=>id!==el.dataset.pair);to.pairIds.push(el.dataset.pair);await dispatch('UPDATE_PROPOSAL',{proposal:p,key:E.layoutKey(app.state,app.state.proposal)});}break;}
-case'proposal-ko':{const p=clone(app.state.proposal);p.matches.find(m=>m.id===el.dataset.match)[el.dataset.field]=el.value;await dispatch('UPDATE_PROPOSAL',{proposal:p,key:E.layoutKey(app.state,app.state.proposal)});break;}
+case'proposal-ko':{
+  const st=app.state.proposal;
+  if(el.dataset.field==='tableId'){
+    await dispatch('SET_KNOCKOUT',{scope:'proposal',stageId:st.id,matchId:el.dataset.match,to:el.value,expectedRevision:app.state.revision});
+  }else{
+    const p=clone(st);p.matches.find(m=>m.id===el.dataset.match)[el.dataset.field]=el.value;
+    await dispatch('UPDATE_PROPOSAL',{proposal:p,key:E.layoutKey(app.state,st)});
+  }
+  break;
+}
 default:break;}
 }catch(err){handleError(err);if(!app.wizard)render();}});
+document.addEventListener('fullscreenchange',()=>{
+  document.documentElement.classList.toggle('table-fullscreen',!!document.fullscreenElement);
+  if($('.wc-head'))render();
+});
 window.addEventListener('popstate',async()=>{const r=route();try{await switchMode(r.get('mode')|| (viewerBuild?'viewer':'admin'),r.get('table'));}catch(e){handleError(e);}});
 async function restartStore(role){if(app.unsubscribe)app.unsubscribe();app.unsubscribe=null;if(app.store)app.store.close();app.state=null;app.wizard=null;app.mode=viewerBuild?'viewer':role;app.tableId=null;app.store=await window.VCStore.open({mode:app.connection,config:app.config,role:app.mode,onStatus:setStatus});app.list=await app.store.list();}
 function writeSetupRoute(){const u=new URL(location.href);u.search='';u.hash=new URLSearchParams({mode:'table',tournament:app.setupId||''}).toString();history.replaceState(null,'',u.href);}
